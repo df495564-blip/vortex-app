@@ -1,137 +1,98 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Luna VRM + Lip-Sync Teszt (Debug)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #dceeff 0%, #f4f8ff 100%);
-      color: #1b2232;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-    }
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-    }
-    .panel {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 12px;
-      box-shadow: 0 8px 28px rgba(20, 35, 70, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 48vh;
-      overflow-y: auto;
-    }
-    .top-bar {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-start;
-      pointer-events: none;
-    }
-    .top-row {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge {
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 4px 14px rgba(20, 35, 70, 0.1);
-      max-width: 100%;
-      word-break: break-word;
-    }
-    .badge.error {
-      border-radius: 12px;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    button, label.btn {
-      appearance: none;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #2563eb;
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    button.secondary, label.btn.secondary {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    input[type="file"] {
-      display: none;
-    }
-    input[type="text"] {
-      flex: 1;
-      min-width: 170px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      background: #fff;
-    }
-    .log-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 8px 10px;
-      border-radius: 10px;
-      max-height: 84px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-  </style>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
-        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.3/lib/three-vrm.module.min.js"
-      }
-    }
-  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX v3.6.6 - Rendszer Monitor</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #030a05;
+            color: #00ff66;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .hud-container {
+            position: relative;
+            z-index: 2;
+            width: 80%;
+            max-width: 700px;
+            background: rgba(3, 10, 5, 0.85);
+            border: 2px solid #00ff66;
+            box-shadow: 0 0 25px rgba(0, 255, 102, 0.4);
+            padding: 30px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ff66;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            color: #00aa44;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #00ff66;
+            padding-bottom: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: rgba(0, 255, 102, 0.05);
+            border: 1px solid #00aa44;
+            padding: 12px;
+            border-radius: 4px;
+        }
+        .stat-title {
+            font-size: 0.8rem;
+            color: #88ffbb;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-shadow: 0 0 5px #00ff66;
+        }
+        .terminal-log {
+            background: #000;
+            border: 1px solid #004411;
+            padding: 10px;
+            height: 100px;
+            overflow-y: hidden;
+            font-size: 0.8rem;
+            color: #00ff66;
+            border-radius: 4px;
+        }
+        .footer {
+            margin-top: 15px;
+            font-size: 0.75rem;
+            text-align: right;
+            color: #00aa44;
+        }
+    </style>
 
 <meta name="theme-color" content="#ffffff">
 <meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
@@ -170,7 +131,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>00</span></div>
+  <div id="vx-splash-logo"><span>GÉ</span></div>
   
   
   
@@ -181,305 +142,113 @@
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
 </script>
-  <div id="canvas-container"></div>
 
-  <div class="top-bar">
-    <div class="top-row">
-      <div class="badge" id="status-badge">Modulok betöltése...</div>
-      <div class="badge">1 ujj: forgatás · 2 ujj: zoom</div>
+    <!-- Háttér Mátrix Canvas -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- Előtér HUD (Vezérlőpult) -->
+    <div class="hud-container">
+        <h1>VORTEX v3.6.6 Core</h1>
+        <div class="subtitle">Önálló, valós idejű rendszerstatisztika & mátrix motor</div>
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-title">CPU TERHELÉS</div>
+                <div class="stat-value" id="cpuLoad">--%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">MEMÓRIA HASZNÁLAT</div>
+                <div class="stat-value" id="memUsage">--%</div>
+            </div>
+        </div>
+
+        <div class="terminal-log" id="terminalLog">
+            > Rendszer inicializálása...<br>
+            > Csatlakozás a maghoz...<br>
+            > Mátrix adatfolyam indítva sikeresen.
+        </div>
+
+        <div class="footer">
+            Tulajdonos: Fehér Dávid | Állapot: <span style="color: #fff;">AKTÍV</span>
+        </div>
     </div>
-    <div class="badge error" id="error-badge" style="display: none;"></div>
-  </div>
 
-  <div class="panel">
-    <div class="row">
-      <label class="btn" for="vrm-input">VRM fájl kiválasztása</label>
-      <input id="vrm-input" type="file" accept=".vrm,*/*" />
-      <button class="secondary" id="reset-cam-btn">Kamera alap</button>
-    </div>
+    <script>
+        // 1. Állapotellenőrzés és Canvas Mátrix Háttér
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
 
-    <div class="row" id="expr-buttons">
-      <button class="secondary" data-expr="happy">Mosoly</button>
-      <button class="secondary" data-expr="surprised">Meglepett</button>
-      <button class="secondary" data-expr="sad">Szomorú</button>
-      <button class="secondary" data-expr="relaxed">Nyugodt</button>
-      <button class="secondary" data-expr="neutral">Semleges</button>
-    </div>
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
 
-    <div class="row">
-      <input id="speak-text" type="text" value="Szia! Én vagyok Luna. Hogy telt a napod?" placeholder="Írj be egy mondatot, amit Luna kimond..." />
-      <button id="speak-btn" disabled>Beszéd teszt</button>
-      <button class="secondary" id="stop-btn" disabled>Állj</button>
-    </div>
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポ';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*VORTEX';
+        const alphabet = katakana + latin;
 
-    <div class="log-box" id="log-box">Napló inicializálása...</div>
-  </div>
+        const fontSize = 16;
+        let columns = canvas.width / fontSize;
+        const rainDrops = [];
 
-  <script type="module">
-    const statusBadge = document.getElementById('status-badge');
-    const errorBadge = document.getElementById('error-badge');
-    const logBox = document.getElementById('log-box');
-    const vrmInput = document.getElementById('vrm-input');
-    const speakInput = document.getElementById('speak-text');
-    const speakBtn = document.getElementById('speak-btn');
-    const stopBtn = document.getElementById('stop-btn');
-    const resetCamBtn = document.getElementById('reset-cam-btn');
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
 
-    function writeLog(msg) {
-      const time = new Date().toLocaleTimeString('hu-HU');
-      logBox.textContent += `\n[${time}] ${msg}`;
-      logBox.scrollTop = logBox.scrollHeight;
-    }
+        // 2. Fő működés: Mátrix animáció rajzolása
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(3, 10, 5, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    function showError(prefix, err) {
-      const detail = err?.message || err?.reason?.message || String(err || 'Ismeretlen hiba');
-      statusBadge.textContent = 'Hiba történt';
-      errorBadge.style.display = 'block';
-      errorBadge.textContent = `${prefix}: ${detail}`;
-      writeLog(`HIBA (${prefix}): ${detail}`);
-    }
+            ctx.fillStyle = '#00ff66';
+            ctx.font = fontSize + 'px monospace';
 
-    function clearError() {
-      errorBadge.style.display = 'none';
-      errorBadge.textContent = '';
-    }
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
 
-    window.addEventListener('error', (e) => {
-      showError('Ablak/Modul hiba', e.error || e.message);
-    });
-
-    window.addEventListener('unhandledrejection', (e) => {
-      showError('Aszinkron hiba', e.reason);
-    });
-
-    let THREE, OrbitControls, GLTFLoader, VRMLoaderPlugin, VRMUtils;
-
-    try {
-      writeLog('Three.js és @pixiv/three-vrm modulok importálása...');
-      const threeMod = await import('three');
-      const orbitMod = await import('three/addons/controls/OrbitControls.js');
-      const gltfMod = await import('three/addons/loaders/GLTFLoader.js');
-      const vrmMod = await import('@pixiv/three-vrm');
-
-      THREE = threeMod;
-      OrbitControls = orbitMod.OrbitControls;
-      GLTFLoader = gltfMod.GLTFLoader;
-      VRMLoaderPlugin = vrmMod.VRMLoaderPlugin;
-      VRMUtils = vrmMod.VRMUtils;
-
-      statusBadge.textContent = 'Kész – válassz VRM fájlt';
-      writeLog('Modulok sikeresen betöltve.');
-    } catch (err) {
-      showError('Modulbetöltési hiba (CDN/importmap)', err);
-    }
-
-    const container = document.getElementById('canvas-container');
-    const scene = THREE ? new THREE.Scene() : null;
-    const camera = THREE ? new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100) : null;
-    const renderer = THREE ? new THREE.WebGLRenderer({ antialias: true, alpha: true }) : null;
-    let controls = null;
-
-    function resetCamera() {
-      if (!camera || !controls) return;
-      camera.position.set(0, 1.35, 1.8);
-      controls.target.set(0, 1.15, 0);
-      controls.update();
-    }
-
-    if (THREE && renderer && scene && camera) {
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      container.appendChild(renderer.domElement);
-
-      controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      resetCamera();
-
-      const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
-      dirLight.position.set(1.5, 3, 2);
-      scene.add(dirLight);
-
-      const ambLight = new THREE.AmbientLight(0xffffff, 1.1);
-      scene.add(ambLight);
-    }
-
-    const loader = GLTFLoader ? new GLTFLoader() : null;
-    if (loader && VRMLoaderPlugin) {
-      loader.register((parser) => new VRMLoaderPlugin(parser));
-    }
-
-    let currentVrm = null;
-    let isSpeaking = false;
-    let mouthPhase = 0;
-
-    function setExpression(name) {
-      if (!currentVrm?.expressionManager) return;
-      const mgr = currentVrm.expressionManager;
-      ['happy', 'angry', 'sad', 'surprised', 'relaxed', 'neutral'].forEach((k) => {
-        mgr.setValue(k, 0);
-      });
-      if (name !== 'neutral') {
-        mgr.setValue(name, 0.85);
-      }
-      mgr.update();
-    }
-
-    document.querySelectorAll('#expr-buttons button').forEach((btn) => {
-      btn.addEventListener('click', () => setExpression(btn.dataset.expr));
-    });
-
-    resetCamBtn.addEventListener('click', resetCamera);
-
-    vrmInput.addEventListener('change', async (e) => {
-      clearError();
-      const file = e.target.files?.[0];
-      if (!file) {
-        writeLog('Nem lett fájl kiválasztva.');
-        return;
-      }
-
-      if (!loader) {
-        showError('Betöltő hiányzik', 'A GLTFLoader/VRM modul nem töltődött be.');
-        return;
-      }
-
-      statusBadge.textContent = 'Modell betöltése...';
-      writeLog(`Fájl kiválasztva: ${file.name} (${file.size} bájt, típus: ${file.type || 'ismeretlen'})`);
-
-      try {
-        const arrayBuffer = await file.arrayBuffer();
-        writeLog(`ArrayBuffer kész (${arrayBuffer.byteLength} bájt), VRM elemzés indul...`);
-
-        loader.parse(
-          arrayBuffer,
-          '',
-          (gltf) => {
-            try {
-              const vrm = gltf.userData.vrm;
-              if (!vrm) {
-                showError('Formátumhiba', 'A fájl beolvasható volt, de nem tartalmaz érvényes VRM adatot.');
-                return;
-              }
-
-              if (currentVrm) {
-                scene.remove(currentVrm.scene);
-                VRMUtils.deepDispose(currentVrm.scene);
-              }
-
-              VRMUtils.removeUnnecessaryVertices(gltf.scene);
-              VRMUtils.combineSkeletons(gltf.scene);
-
-              if (vrm.meta?.metaVersion === '0') {
-                VRMUtils.rotateVRM0(vrm);
-              }
-
-              currentVrm = vrm;
-              scene.add(vrm.scene);
-              setExpression('happy');
-              speakBtn.disabled = !('speechSynthesis' in window);
-              statusBadge.textContent = `Betöltve: ${file.name}`;
-              writeLog('VRM karakter sikeresen megjelenítve a jelenetben!');
-            } catch (innerErr) {
-              showError('Feldolgozási hiba', innerErr);
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
             }
-          },
-          (err) => {
-            showError('GLTFLoader.parse hiba', err);
-          }
-        );
-      } catch (err) {
-        showError('Fájlolvasási hiba', err);
-      }
-    });
-
-    function stopSpeaking() {
-      isSpeaking = false;
-      speakBtn.disabled = !currentVrm;
-      stopBtn.disabled = true;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (currentVrm?.expressionManager) {
-        currentVrm.expressionManager.setValue('aa', 0);
-        currentVrm.expressionManager.setValue('oh', 0);
-        currentVrm.expressionManager.update();
-      }
-    }
-
-    speakBtn.addEventListener('click', () => {
-      const text = speakInput.value.trim();
-      if (!text || !('speechSynthesis' in window) || !currentVrm) return;
-
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices();
-      const huVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('hu'));
-      if (huVoice) utter.voice = huVoice;
-      utter.lang = huVoice?.lang || 'hu-HU';
-      utter.rate = 1.02;
-      utter.pitch = 1.15;
-
-      utter.onstart = () => {
-        isSpeaking = true;
-        speakBtn.disabled = true;
-        stopBtn.disabled = false;
-      };
-      utter.onend = stopSpeaking;
-      utter.onerror = (ev) => {
-        showError('Beszédszintézis hiba', ev?.error || 'Hanghiba');
-        stopSpeaking();
-      };
-
-      window.speechSynthesis.speak(utter);
-    });
-
-    stopBtn.addEventListener('click', stopSpeaking);
-
-    window.addEventListener('resize', () => {
-      if (!camera || !renderer) return;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    const clock = THREE ? new THREE.Clock() : null;
-    let blinkTimer = 0;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!renderer || !scene || !camera || !clock) return;
-
-      const delta = clock.getDelta();
-      if (controls) controls.update();
-
-      if (currentVrm?.expressionManager) {
-        const mgr = currentVrm.expressionManager;
-
-        blinkTimer += delta;
-        if (blinkTimer > 3.5) {
-          const blinkVal = Math.max(0, 1 - Math.abs((blinkTimer - 3.5) / 0.12 - 1));
-          mgr.setValue('blink', blinkVal);
-          if (blinkTimer > 3.74) blinkTimer = 0;
         }
 
-        if (isSpeaking) {
-          mouthPhase += delta * 18;
-          const open = Math.max(0, Math.sin(mouthPhase)) * 0.75;
-          mgr.setValue('aa', open);
-          mgr.setValue('oh', Math.max(0, Math.cos(mouthPhase * 0.7)) * 0.25);
-        } else {
-          mgr.setValue('aa', 0);
-          mgr.setValue('oh', 0);
+        // 3. Interaktív Rendszerstatisztika és Log szimuláció
+        const cpuEl = document.getElementById('cpuLoad');
+        const memEl = document.getElementById('memUsage');
+        const logEl = document.getElementById('terminalLog');
+
+        const logs = [
+            "Adatcsomag ellenőrizve...",
+            "Biztonsági protokoll rendben...",
+            "Processzor magok optimalizálva.",
+            "Új feladat fogadva a szerverről.",
+            "Memória szemétgyűjtés lefutott.",
+            "VORTEX protokoll stabil."
+        ];
+
+        function updateStats() {
+            // CPU és Memória értékek generálása
+            const cpu = Math.floor(Math.random() * 45) + 15;
+            const mem = Math.floor(Math.random() * 20) + 60;
+            
+            cpuEl.innerText = cpu + '%';
+            memEl.innerText = mem + '%';
+
+            // Időnkénti log sor hozzáadása
+            if (Math.random() > 0.6) {
+                const randomLog = logs[Math.floor(Math.random() * logs.length)];
+                logEl.innerHTML += `<br>> ${randomLog}`;
+                logEl.scrollTop = logEl.scrollHeight;
+            }
         }
 
-        currentVrm.update(delta);
-      }
-
-      renderer.render(scene, camera);
-    }
-
-    animate();
-  </script>
+        // Időzítők indítása
+        setInterval(drawMatrix, 30);
+        setInterval(updateStats, 1500);
+    </script>
 </body>
 </html>
