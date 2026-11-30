@@ -1,41 +1,4 @@
-<!DOCTYPE html>
-<html lang="hu">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Script-to-APK Stúdió</title>
-    <style>
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
-        .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
-        h1 { font-size: 20px; margin: 0 0 6px 0; color: #38bdf8; text-align: center; }
-        .sub { font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 14px; }
-        label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
-        input, textarea {
-            width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
-            border-radius: 8px; padding: 10px; font-size: 14px; margin-bottom: 10px;
-        }
-        textarea { min-height: 180px; font-family: monospace; font-size: 12px; }
-        .row { display: flex; gap: 8px; }
-        .row > div { flex: 1; }
-        button {
-            width: 100%; padding: 13px; border: none; border-radius: 8px;
-            font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 4px;
-        }
-        .btn-primary { background: #0284c7; color: white; }
-        .btn-success { background: #16a34a; color: white; }
-        .btn-secondary { background: #334155; color: #e2e8f0; }
-        .status {
-            margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 13px;
-            background: #0f172a; border-left: 4px solid #38bdf8; display: none; line-height: 1.5;
-        }
-        a.dl-link {
-            display: inline-block; margin-top: 8px; padding: 10px 14px; background: #16a34a;
-            color: white; text-decoration: none; border-radius: 6px; font-weight: bold;
-        }
-        iframe { width: 100%; height: 320px; border: 2px solid #475569; border-radius: 8px; background: white; margin-top: 10px; display: none; }
-    </style>
-
+<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>8</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
 <style>
@@ -69,11 +32,10 @@
     font-family:sans-serif; font-size:12px; font-weight:700;
   }
 </style>
-</head>
-<body>
+</head><body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>2</span></div>
+  <div id="vx-splash-logo"><span>8</span></div>
   
   
   
@@ -83,173 +45,69 @@
     var s = document.getElementById('vx-splash');
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
-</script>
+</script><script>
+import base64
+import sys
+import urllib.request
+import json
 
-    <h1>⚡ Script-to-APK Stúdió</h1>
-    <div class="sub">HTML / JS / CSS → Valódi Android APK generátor</div>
-
-    <!-- GitHub Beállítások -->
-    <div class="card">
-        <label>GitHub Felhasználónév</label>
-        <input type="text" id="ghUser" placeholder="pl. kovacsjanos">
-        <div class="row">
-            <div>
-                <label>Repó neve</label>
-                <input type="text" id="ghRepo" value="apk-gyar">
-            </div>
-            <div>
-                <label>GitHub Token</label>
-                <input type="password" id="ghToken" placeholder="ghp_...">
-            </div>
-        </div>
-        <button class="btn-secondary" onclick="mentBeallitas()">Beállítások mentése</button>
-    </div>
-
-    <!-- Alkalmazás adatok és Script -->
-    <div class="card">
-        <div class="row">
-            <div>
-                <label>Alkalmazás neve</label>
-                <input type="text" id="appName" value="Gépjármű Napló">
-            </div>
-            <div>
-                <label>Csomag ID</label>
-                <input type="text" id="pkgId" value="hu.gepjarmu.naplo">
-            </div>
-        </div>
-
-        <label>Fájl betöltése vagy kód beillesztése (HTML / JS)</label>
-        <input type="file" id="fileInput" accept=".html,.htm,.txt,.js" onchange="fajlBetolt(event)">
-        <textarea id="codeInput" placeholder="Illeszd be ide a teljes HTML/JS kódot (<!DOCTYPE html>...)"></textarea>
-
-        <button class="btn-secondary" onclick="elonezet()">👁️ Élő előnézet telefonon</button>
-        <iframe id="previewFrame"></iframe>
-
-        <button class="btn-success" style="margin-top: 12px;" onclick="inditApkBuild()">🚀 APK GENERÁLÁSA</button>
-        <div id="statusBox" class="status"></div>
-    </div>
-
-<script>
-    // Mentett GitHub adatok betöltése
-    document.getElementById('ghUser').value = localStorage.getItem('ghUser') || '';
-    document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'apk-gyar';
-    document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
-
-    function mentBeallitas() {
-        localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
-        localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
-        localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
-        mutatStatus("✅ GitHub beállítások elmentve a telefonra!");
+def test_github_credentials(username, token, repo_name):
+    """
+    Hitelesítés tesztelése a GitHub API-n keresztül.
+    """
+    print(f"[*] Kapcsolódás a GitHubhoz a következő adatokkal:")
+    print(f"    - Felhasználó: {username}")
+    print(f"    - Repó: {repo_name}")
+    print(f"    - Token hossza: {len(token)} karakter")
+    
+    # API URL összeállítása a repó ellenőrzéséhez
+    url = f"https://api.github.com/repos/{username}/{repo_name}"
+    
+    # Basic Auth fejléc összeállítása a tokennel
+    credentials = f"{username}:{token}"
+    encoded_credentials = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
+    
+    headers = {
+        "Authorization": f"Basic {encoded_credentials}",
+        "Accept": "application/vnd.github.v3+json",
+        "User-Agent": "VORTEX-Auth-Tester"
     }
+    
+    try:
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        with urllib.request.urlopen(req) as response:
+            if response.status == 200:
+                print("\n[VORTEX SUCCESS] ✅ A hitelesítés SIKERES! A kulcs és a felhasználónév teljesen jó.")
+                data = json.loads(response.read().decode('utf-8'))
+                print(f"    - Repó HTML URL: {data.get('html_url')}")
+                print(f"    - Alapértelmezett ág: {data.get('default_branch')}")
+                return True
+    except urllib.error.HTTPError as e:
+        print(f"\n[VORTEX ERROR] ❌ HTTP Hiba történt: {e.code} - {e.reason}")
+        if e.code == 401:
+            print("    -> OK: Hibás token vagy a token nem engedélyezett (Bad credentials).")
+        elif e.code == 404:
+            print("    -> OK: A felhasználónév vagy a repository név nem létezik, vagy a tokennek nincs 'repo' joga hozzá.")
+        else:
+            print(f"    -> Részletek: {e.read().decode('utf-8')}")
+        return False
+    except urllib.error.URLError as e:
+        print(f"\n[VORTEX ERROR] ❌ Hálózati hiba: {e.reason}")
+        return False
+    except Exception as e:
+        print(f"\n[VORTEX ERROR] ❌ Ismeretlen hiba: {str(e)}")
+        return False
 
-    function fajlBetolt(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => { document.getElementById('codeInput').value = ev.target.result; };
-        reader.readAsText(file);
-    }
+# --- TESZT FUTTATÁSA ---
+# Ide írd be a saját adataidat teszteléshez:
+TEST_USERNAME = "df495564-blip"
+TEST_TOKEN = "ITT_ADD_MEG_A_TOKENEDET" 
+TEST_REPO = "itt_add_meg_a_repo_nevet"
 
-    function elonezet() {
-        const frame = document.getElementById('previewFrame');
-        frame.style.display = 'block';
-        frame.srcdoc = document.getElementById('codeInput').value;
-    }
-
-    function mutatStatus(html) {
-        const box = document.getElementById('statusBox');
-        box.style.display = 'block';
-        box.innerHTML = html;
-    }
-
-    // UTF-8 szöveg biztonságos Base64 kódolása (ékezetekhez is)
-    function toBase64(str) {
-        return btoa(unescape(encodeURIComponent(str)));
-    }
-
-    async function inditApkBuild() {
-        const user = document.getElementById('ghUser').value.trim();
-        const repo = document.getElementById('ghRepo').value.trim();
-        const token = document.getElementById('ghToken').value.trim();
-        const appName = document.getElementById('appName').value.trim() || 'Sajat App';
-        const pkgId = document.getElementById('pkgId').value.trim() || 'hu.sajat.app';
-        let code = document.getElementById('codeInput').value.trim();
-
-        if (!user || !repo || !token) {
-            mutatStatus("❌ Előbb töltsd ki a GitHub felhasználónevet, repót és tokent!");
-            return;
-        }
-        if (!code) {
-            mutatStatus("❌ Illessz be HTML vagy JS kódot!");
-            return;
-        }
-
-        // Ha csak nyers JS-t másoltál be HTML keret nélkül, becsomagoljuk
-        if (!code.toLowerCase().includes('<html')) {
-            code = `<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${appName}</title></head><body><script>\n${code}\n<\/script></body></html>`;
-        }
-
-        const headers = {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-        };
-
-        try {
-            mutatStatus("⏳ 1/3: Script feltöltése a GitHubra (www/index.html)...");
-
-            // Megnézzük, létezik-e már a www/index.html, hogy megkapjuk a SHA-ját
-            let sha = null;
-            const checkRes = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, { headers });
-            if (checkRes.ok) {
-                const checkData = await checkRes.json();
-                sha = checkData.sha;
-            }
-
-            // www/index.html feltöltése / frissítése
-            const putBody = {
-                message: `App frissites: ${appName}`,
-                content: toBase64(code)
-            };
-            if (sha) putBody.sha = sha;
-
-            const uploadRes = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify(putBody)
-            });
-
-            if (!uploadRes.ok) {
-                const err = await uploadRes.json();
-                throw new Error(err.message || "Hiba a fájl feltöltésekor.");
-            }
-
-            mutatStatus("⚙️ 2/3: Android APK fordítás indítása a szerveren...");
-
-            // Workflow indítása
-            const dispatchRes = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/workflows/build-apk.yml/dispatches`, {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({
-                    ref: 'main',
-                    inputs: { app_name: appName, package_id: pkgId }
-                })
-            });
-
-            if (!dispatchRes.ok) {
-                throw new Error("Nem sikerült elindítani a fordítást (ellenőrizd a 'workflow' jogosultságot és hogy 'main'-e az ág neve).");
-            }
-
-            const actionsUrl = `https://github.com/${user}/${repo}/actions`;
-            mutatStatus(`✅ <strong>3/3: Az APK gyártása elindult!</strong><br>
-                Kb. 2–3 perc alatt elkészül a felhőben.<br>
-                Nyisd meg a lenti linket, kattints a legfelső <em>Build Android APK</em> sorra, és legalul az <strong>Artifacts</strong> résznél töltsd le a kész <code>.apk</code>-t:<br>
-                <a class="dl-link" href="${actionsUrl}" target="_blank">📥 GitHub Actions megnyitása</a>`);
-
-        } catch (err) {
-            mutatStatus("❌ Hiba történt: " + err.message);
-        }
-    }
-</script>
-</body>
-</html>
+if __name__ == "__main__":
+    print("--- VORTEX GITHUB AUTH TESTER v1.0 ---")
+    if "ITT_" in TEST_TOKEN:
+        print("[!] Kérlek, írd be a szkriptbe a saját tokenedet és a repó nevének helyét a teszteléshez!")
+    else:
+        test_github_credentials(TEST_USERNAME, TEST_TOKEN, TEST_REPO)
+</script></body></html>
