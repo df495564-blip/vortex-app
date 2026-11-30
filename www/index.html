@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX - GitHub Auth Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        h2 { color: #00ffcc; text-align: center; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #00ffcc;
+            color: #121212;
+            border: none;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background: #00b386; }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            display: none;
+        }
+        .success { background: #1b3b2b; border: 1px solid #2ea043; color: #56d364; }
+        .error { background: #3b1b1b; border: 1px solid #da3633; color: #f85149; }
+    </style>
+
+<meta name="theme-color" content="#ffffff">
+<meta name="vortex-config" content='{"buildFormat":"apk","display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
+<style>
+  :root { --vortex-accent: #3b82f6; --vortex-bg: #ffffff; }
+  
+  
+  #vx-splash {
+    position:fixed; inset:0; z-index:999999; background:#ffffff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition: opacity 0.35s ease;
+  }
+  #vx-splash-logo {
+    width:96px; height:96px;
+    border-radius:24px; background:#0284c7;
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:36px; font-weight:800; overflow:hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  #vx-toolbar {
+    position:sticky; top:0; z-index:99990; background:#3b82f6; color:#fff;
+    padding:10px 12px; display:flex; align-items:center; justify-content:space-between;
+    font-family:sans-serif; font-weight:700; font-size:15px;
+  }
+  #vx-toolbar button {
+    background:rgba(255,255,255,0.2); border:none; color:#fff; padding:5px 9px;
+    border-radius:6px; margin-left:4px; font-weight:bold; cursor:pointer;
+  }
+  #vx-bottom-tabs {
+    position:fixed; bottom:0; left:0; right:0; z-index:99990; background:#fff;
+    border-top:1px solid #ddd; display:flex; justify-content:space-around; padding:8px 0;
+    font-family:sans-serif; font-size:12px; font-weight:700;
+  }
+</style>
+</head>
+<body>
+
+<div id="vx-splash">
+  <div id="vx-splash-logo"><span>GÉ</span></div>
+  
+  
+  
+</div>
+<script>
+  setTimeout(function(){
+    var s = document.getElementById('vx-splash');
+    if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
+  }, 1000);
+</script>
+
+<div class="container">
+    <h2>VORTEX GitHub Tester</h2>
+    
+    <label for="username">GitHub Felhasználónév:</label>
+    <input type="text" id="username" value="df495564-blip">
+
+    <label for="repo">Repository Neve:</label>
+    <input type="text" id="repo" placeholder="pl. phoenix-mozi">
+
+    <label for="token">GitHub Classic Token:</label>
+    <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxx">
+
+    <button onclick="testAuth()">Kapcsolat Tesztelése</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    async function testAuth() {
+        const username = document.getElementById('username').value.trim();
+        const repo = document.getElementById('repo').value.trim();
+        const token = document.getElementById('token').value.trim();
+        const resultDiv = document.getElementById('result');
+
+        resultDiv.style.display = 'block';
+        resultDiv.className = '';
+        resultDiv.textContent = 'Kapcsolódás a GitHubhoz...';
+
+        if (!username || !repo || !token) {
+            resultDiv.className = 'error';
+            resultDiv.textContent = '❌ Hiba: Minden mezőt tölts ki!';
+            return;
+        }
+
+        const url = `https://api.github.com/repos/${username}/${repo}`;
+        
+        // Basic Auth kódolás Base64-tel
+        const credentials = btoa(`${username}:${token}`);
+
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Basic ${credentials}`,
+                    'Accept': 'application/vnd.github.v3+json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                resultDiv.className = 'success';
+                resultDiv.textContent = `✅ SIKERES HITELESÍTÉS!\nA GitHub elfogadta a kulcsot és a nevet.\n\nRepó URL: ${data.html_url}\nAlapértelmezett ág: ${data.default_branch}`;
+            } else {
+                resultDiv.className = 'error';
+                if (response.status === 401) {
+                    resultDiv.textContent = `❌ 401 Hiba: A token érvénytelen vagy rossz (Bad credentials).`;
+                } else if (response.status === 404) {
+                    resultDiv.textContent = `❌ 404 Hiba: A repó nem található, vagy a tokennek nincs 'repo' joga hozzá.`;
+                } else {
+                    resultDiv.textContent = `❌ Hiba történt. Státusz: ${response.status} (${response.statusText})`;
+                }
+            }
+        } catch (error) {
+            resultDiv.className = 'error';
+            resultDiv.textContent = `❌ Hálózati hiba: ${error.message}`;
+        }
+    }
+</script>
+
+</body>
+</html>
