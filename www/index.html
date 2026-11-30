@@ -3,95 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VORTEX v3.6.6 - Rendszer Monitor</title>
+    <title>PHOENIX MOZI - MASTER V4.3.0</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            background-color: #030a05;
-            color: #00ff66;
-            font-family: 'Courier New', Courier, monospace;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        .hud-container {
-            position: relative;
-            z-index: 2;
-            width: 80%;
-            max-width: 700px;
-            background: rgba(3, 10, 5, 0.85);
-            border: 2px solid #00ff66;
-            box-shadow: 0 0 25px rgba(0, 255, 102, 0.4);
-            padding: 30px;
-            border-radius: 8px;
-            backdrop-filter: blur(5px);
-        }
-        h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            text-shadow: 0 0 10px #00ff66;
-        }
-        .subtitle {
-            font-size: 0.9rem;
-            color: #00aa44;
-            margin-bottom: 20px;
-            border-bottom: 1px dashed #00ff66;
-            padding-bottom: 10px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        .stat-box {
-            background: rgba(0, 255, 102, 0.05);
-            border: 1px solid #00aa44;
-            padding: 12px;
-            border-radius: 4px;
-        }
-        .stat-title {
-            font-size: 0.8rem;
-            color: #88ffbb;
-            margin-bottom: 5px;
-        }
-        .stat-value {
-            font-size: 1.4rem;
-            font-weight: bold;
-            text-shadow: 0 0 5px #00ff66;
-        }
-        .terminal-log {
-            background: #000;
-            border: 1px solid #004411;
-            padding: 10px;
-            height: 100px;
-            overflow-y: hidden;
-            font-size: 0.8rem;
-            color: #00ff66;
-            border-radius: 4px;
-        }
-        .footer {
-            margin-top: 15px;
-            font-size: 0.75rem;
-            text-align: right;
-            color: #00aa44;
-        }
+        :root { --main-red: #e50914; --bg-blue: #E3F2FD; --gold: #FFD700; }
+        body { background-color: var(--bg-blue); font-family: sans-serif; margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: #fff; padding: 10px; border-bottom: 3px solid #BBDEFB; position: sticky; top: 0; z-index: 100; text-align: center; }
+        .kereso-sor { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; align-items: center; }
+        .studio-nav { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; padding-bottom: 5px; }
+        .studio-btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 11px; font-weight: bold; transition: background 0.3s; }
+        .studio-btn.active { background-color: var(--gold); border-color: #DAA520; }
+        #tartalom { flex: 1; padding: 10px; }
+        footer { background: #fff; padding: 15px; text-align: center; font-size: 10px; color: #666; border-top: 1px solid #ccc; margin-top: 20px; }
+        
+        #videoSzekcio { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; flex-direction: column; }
+        #lejatszoKontener { width: 100%; height: 60%; position: relative; background: #000; display: flex; align-items: center; justify-content: center; }
+        #lejatszo { width:100%; height:100%; border:none; }
+        #statuszUzenet { display: none; color: #fff; text-align: center; padding: 20px; max-width: 90%; }
+        #statuszUzenet h3 { color: var(--gold); margin: 0 0 10px 0; font-size: 18px; }
+        #statuszUzenet p { margin: 5px 0; font-size: 14px; color: #ddd; }
+        .lejatszo-valto { padding: 8px 12px; background: #333; color: white; margin: 2px; cursor: pointer; border: none; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .lejatszo-valto:active { background: #555; }
+        .vezerlo { color: white; text-align: center; padding: 10px; }
+        .vezerlo input { width: 45px; padding: 6px; text-align: center; border-radius: 4px; border: 1px solid #555; background: #222; color: #fff; font-weight: bold; }
+        #micBtn { cursor: pointer; border-radius: 50%; padding: 5px 10px; border: 1px solid #ccc; background: #fff; font-size: 16px; }
+        .auto-next-sor { margin-top: 10px; font-size: 12px; color: #bbb; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+        /* FILM KÁRTYA STÍLUS ÉS LEÍRÁS MODÁL */
+        .kartya { min-width: 110px; max-width: 110px; cursor: pointer; text-align: center; background: #fff; border-radius: 8px; padding: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .kartya img { width: 100px; height: 150px; border-radius: 6px; object-fit: cover; margin: 0 auto; }
+        .kartya-cim { font-size: 11px; font-weight: bold; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .info-gomb { margin-top: 4px; background: #1976D2; color: #fff; border: none; border-radius: 4px; font-size: 9px; padding: 3px 6px; cursor: pointer; }
+        .info-gomb:hover { background: #115293; }
+
+        /* MODÁL ABLAK A FILM RÉSZLETEINEK */
+        #infoModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; }
+        .modal-tartalom { background: #fff; width: 100%; max-width: 550px; border-radius: 12px; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .modal-hatter { width: 100%; height: 200px; background-size: cover; background-position: center; position: relative; }
+        .modal-hatter-overlay { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); display: flex; align-items: flex-end; padding: 15px; }
+        .modal-cim { color: #fff; font-size: 20px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.7); }
+        .modal-body { padding: 15px; overflow-y: auto; font-size: 13px; color: #333; line-height: 1.4; }
+        .modal-meta { display: flex; gap: 15px; font-size: 12px; color: #666; margin-bottom: 10px; font-weight: bold; }
+        .modal-gombok { padding: 15px; background: #f1f1f1; display: flex; gap: 10px; justify-content: flex-end; }
+        .modal-gomb-lejatszas { background: var(--main-red); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .modal-gomb-bezar { background: #ccc; color: #333; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
     </style>
 
 <meta name="theme-color" content="#ffffff">
@@ -131,7 +85,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>GÉ</span></div>
+  <div id="vx-splash-logo"><span>17</span></div>
   
   
   
@@ -143,112 +97,412 @@
   }, 1000);
 </script>
 
-    <!-- Háttér Mátrix Canvas -->
-    <canvas id="matrixCanvas"></canvas>
+<header>
+    <div style="font-weight:900; color:var(--main-red); cursor:pointer; margin-bottom:10px;" onclick="location.reload()">PHOENIX MOZI</div>
+    <div class="kereso-sor">
+        <input type="text" id="keresoInput" placeholder="Keresés...">
+        <button onclick="kereses()">🔍 OK</button>
+        <button id="micBtn" onclick="startVoiceSearch()" title="Hang alapú keresés">🎤</button>
+    </div>
+    <div class="studio-nav">
+        <button class="studio-btn" onclick="feltolt(this, 'movie')">FILMEK</button>
+        <button class="studio-btn" onclick="feltolt(this, 'tv')">SOROZATOK</button>
+        <button class="studio-btn" onclick="feltolt(this, 'netflix', 'tv')">NETFLIX</button>
+        <button class="studio-btn" onclick="feltolt(this, 'disney', 'tv')">DISNEY+</button>
+        <button class="studio-btn" onclick="feltolt(this, 'skyshowtime', 'movie')">SKYSHO</button>
+        <button class="studio-btn" onclick="feltolt(this, 'max', 'tv')">HBO MAX</button>
+        <button class="studio-btn" onclick="feltolt(this, 'prime', 'tv')">PRIME VIDEO</button>
+        <button class="studio-btn" onclick="feltolt(this, 'apple', 'tv')">APPLE TV+</button>
+        <button class="studio-btn" onclick="feltolt(this, 'paramount', 'tv')">PARAMOUNT+</button>
+        <button class="studio-btn" onclick="megjelenitElozmenyek()">ELŐZMÉNYEK</button>
+    </div>
+</header>
 
-    <!-- Előtér HUD (Vezérlőpult) -->
-    <div class="hud-container">
-        <h1>VORTEX v3.6.6 Core</h1>
-        <div class="subtitle">Önálló, valós idejű rendszerstatisztika & mátrix motor</div>
-        
-        <div class="stats-grid">
-            <div class="stat-box">
-                <div class="stat-title">CPU TERHELÉS</div>
-                <div class="stat-value" id="cpuLoad">--%</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-title">MEMÓRIA HASZNÁLAT</div>
-                <div class="stat-value" id="memUsage">--%</div>
+<div id="tartalom"></div>
+
+<footer>
+    <div>PHOENIX MOZI © 2026. Minden jog fenntartva. Verzió: 4.3.0 (MASTER)</div>
+</footer>
+
+<!-- INFORMÁCIÓS / SINOPSIS MODÁL -->
+<div id="infoModal">
+    <div class="modal-tartalom">
+        <div id="modalHatter" class="modal-hatter">
+            <div class="modal-hatter-overlay">
+                <div id="modalCim" class="modal-cim">Cím</div>
             </div>
         </div>
-
-        <div class="terminal-log" id="terminalLog">
-            > Rendszer inicializálása...<br>
-            > Csatlakozás a maghoz...<br>
-            > Mátrix adatfolyam indítva sikeresen.
+        <div class="modal-body">
+            <div id="modalMeta" class="modal-meta"></div>
+            <div id="modalLeiras" style="margin-bottom: 10px;">Leírás betöltése...</div>
         </div>
-
-        <div class="footer">
-            Tulajdonos: Fehér Dávid | Állapot: <span style="color: #fff;">AKTÍV</span>
+        <div class="modal-gombok">
+            <button class="modal-gomb-bezar" onclick="bezarModal()">Bezárás</button>
+            <button id="modalLejatszasBtn" class="modal-gomb-lejatszas">▶ Lejátszás</button>
         </div>
     </div>
+</div>
 
-    <script>
-        // 1. Állapotellenőrzés és Canvas Mátrix Háttér
-        const canvas = document.getElementById('matrixCanvas');
-        const ctx = canvas.getContext('2d');
+<!-- LEJÁTSZÓ SZEKCIÓ -->
+<div id="videoSzekcio">
+    <div style="text-align:center; padding:10px;">
+        <button class="lejatszo-valto" onclick="valtsLejatszo('https://vidsrc.to/embed/')">Lejátszó 1</button>
+        <button class="lejatszo-valto" onclick="valtsLejatszo('https://vidsrc.cc/v2/embed/')">Lejátszó 2</button>
+        <button class="lejatszo-valto" style="background:red;" onclick="bezarLejatszo()">❌ BEZÁR</button>
+    </div>
+    
+    <div id="lejatszoKontener">
+        <iframe id="lejatszo" allow="fullscreen; autoplay" allowfullscreen></iframe>
+        <div id="statuszUzenet"></div>
+    </div>
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+    <div id="sorozatVezerlo" class="vezerlo" style="display:none;">
+        <div>
+            Évad: <input type="number" id="ev" value="1" min="1"> 
+            Rész: <input type="number" id="resz" value="1" min="1"> 
+            <button class="lejatszo-valto" style="background:#e50914;" onclick="lejatszas(utolsoTipus, utolsoId, utolsoCim, utolsoPoszter)">VÁLTÁS</button>
+            <button class="lejatszo-valto" style="background:#1976D2;" onclick="kovetkezoResz()">KÖVETKEZŐ ⏭</button>
+        </div>
+        <div class="auto-next-sor">
+            <input type="checkbox" id="autoNextKapcsolo" checked style="width:auto;">
+            <label for="autoNextKapcsolo">Automatikus léptetés a következő részre (ha a lejátszó támogatja)</label>
+        </div>
+    </div>
+</div>
+
+<script>
+    const apiKey = 'e51122b12f3367589e72ca612adb695c';
+    const net = {
+        netflix: 213, 
+        disney: 2739, 
+        skyshowtime: 113400, 
+        max: 1899,
+        prime: 1024,
+        apple: 2552,
+        paramount: 4330
+    };
+    let baseUrl = 'https://vidsrc.to/embed/';
+    let utolsoTipus = 'movie';
+    let utolsoId = '';
+    let utolsoCim = '';
+    let utolsoPoszter = '';
+
+    // Hangfelismerő inicializálása
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+    if (recognition) {
+        recognition.lang = 'hu-HU';
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript;
+            document.getElementById('keresoInput').value = transcript;
+            resetMic();
+            kereses();
+        };
+        recognition.onend = function() { resetMic(); };
+        recognition.onerror = function() { resetMic(); alert("Hangfelismerési hiba."); };
+    }
+
+    function startVoiceSearch() {
+        if (!recognition) { alert("A böngésző nem támogatja a hangkeresést."); return; }
+        const micBtn = document.getElementById('micBtn');
+        micBtn.style.backgroundColor = 'red';
+        micBtn.innerText = '🔴';
+        recognition.start();
+    }
+
+    function resetMic() {
+        const micBtn = document.getElementById('micBtn');
+        micBtn.style.backgroundColor = '#fff';
+        micBtn.innerText = '🎤';
+    }
+
+    function bezarLejatszo() {
+        document.getElementById('videoSzekcio').style.display = 'none';
+        document.getElementById('lejatszo').src = '';
+    }
+
+    function valtsLejatszo(url) { 
+        baseUrl = url; 
+        lejatszas(utolsoTipus, utolsoId, utolsoCim, utolsoPoszter);
+    }
+
+    function bezarModal() {
+        document.getElementById('infoModal').style.display = 'none';
+    }
+
+    // Film / Sorozat részletes adatainak betöltése és modal megnyitása
+    async function megnyitInfo(tipus, id, cim, poszter) {
+        const modal = document.getElementById('infoModal');
+        const modalCim = document.getElementById('modalCim');
+        const modalHatter = document.getElementById('modalHatter');
+        const modalLeiras = document.getElementById('modalLeiras');
+        const modalMeta = document.getElementById('modalMeta');
+        const lejatszasBtn = document.getElementById('modalLejatszasBtn');
+
+        modalCim.innerText = cim;
+        modalHatter.style.backgroundImage = poszter ? `url(https://image.tmdb.org/t/p/w500${poszter})` : 'none';
+        modalLeiras.innerText = 'Információk betöltése...';
+        modalMeta.innerHTML = '';
+        modal.style.display = 'flex';
+
+        lejatszasBtn.onclick = function() {
+            bezarModal();
+            lejatszas(tipus, id, cim, poszter);
+        };
+
+        try {
+            const res = await fetch(`https://api.themoviedb.org/3/${tipus}/${id}?api_key=${apiKey}&language=hu-HU`);
+            const data = await res.json();
+
+            const datum = data.release_date || data.first_air_date || 'Ismeretlen';
+            const ev = datum.split('-')[0];
+            const ertekeles = data.vote_average ? data.vote_average.toFixed(1) : 'N/A';
+            const mufajok = data.genres ? data.genres.map(g => g.name).join(', ') : '';
+
+            modalMeta.innerHTML = `<span>📅 ${ev}</span><span>⭐ ${ertekeles}</span><span>🎭 ${mufajok}</span>`;
+            modalLeiras.innerText = data.overview ? data.overview : 'Ehhez a filmhez/sorozathoz még nincs magyar nyelvű leírás.';
+        } catch (e) {
+            modalLeiras.innerText = 'Nem sikerült betölteni a részleteket.';
         }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+    }
 
-        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポ';
-        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*VORTEX';
-        const alphabet = katakana + latin;
+    function elozmenyMentese(tipus, id, cim, poszter) {
+        let elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
+        const evad = document.getElementById('ev').value;
+        const resz = document.getElementById('resz').value;
+        const ujElem = { tipus, id, cim, poszter, evad, resz, ido: new Date().toLocaleDateString() };
+        elozmenyek = elozmenyek.filter(item => item.id !== id);
+        elozmenyek.unshift(ujElem);
+        if(elozmenyek.length > 20) elozmenyek.pop();
+        localStorage.setItem('phoenix_elozmenyek', JSON.stringify(elozmenyek));
+    }
 
-        const fontSize = 16;
-        let columns = canvas.width / fontSize;
-        const rainDrops = [];
-
-        for (let x = 0; x < columns; x++) {
-            rainDrops[x] = 1;
+    function megjelenitElozmenyek() {
+        const elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
+        const t = document.getElementById('tartalom');
+        t.innerHTML = `<div style="padding:20px;"><h2>Előzmények</h2><button class="studio-btn" onclick="feltolt(null, 'movie')">Vissza a főoldalra</button><div id="elozmenyLista" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:15px;"></div></div>`;
+        const lista = document.getElementById('elozmenyLista');
+        
+        if(elozmenyek.length === 0) {
+            lista.innerHTML = "Még nincsenek előzmények.";
+            return;
         }
 
-        // 2. Fő működés: Mátrix animáció rajzolása
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(3, 10, 5, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        elozmenyek.forEach(x => {
+            const poszterUrl = x.poszter ? `https://image.tmdb.org/t/p/w200${x.poszter}` : 'https://via.placeholder.com/90x135?text=Nincs+kep';
+            const reszInfo = (x.tipus === 'tv' && x.evad && x.resz) ? `<div style="font-size:9px; color:#e50914; font-weight:bold;">${x.evad}. évad ${x.resz}. rész</div>` : '';
+            lista.innerHTML += `
+                <div class="kartya" onclick="folytatElozmeny('${x.tipus}', ${x.id}, '${x.cim ? x.cim.replace(/'/g, "\\'") : ''}', '${x.poszter || ''}', ${x.evad || 1}, ${x.resz || 1})">
+                    <div>
+                        <img src="${poszterUrl}">
+                        <div class="kartya-cim">${x.cim || 'Ismeretlen'}</div>
+                        ${reszInfo}
+                    </div>
+                    <div style="font-size:9px; color:#666; margin-top:4px;">${x.ido}</div>
+                </div>`;
+        });
+    }
 
-            ctx.fillStyle = '#00ff66';
-            ctx.font = fontSize + 'px monospace';
+    function folytatElozmeny(tipus, id, cim, poszter, evad, resz) {
+        if (tipus === 'tv') {
+            document.getElementById('ev').value = evad;
+            document.getElementById('resz').value = resz;
+        }
+        lejatszas(tipus, id, cim, poszter);
+    }
 
-            for (let i = 0; i < rainDrops.length; i++) {
-                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
-
-                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    rainDrops[i] = 0;
-                }
-                rainDrops[i]++;
-            }
+    // Fő lejátszó és TMDB premierdátum ellenőrző függvény
+    async function lejatszas(tipus, id, cim, poszter) {
+        if (utolsoId !== id && tipus === 'tv' && event && event.type === 'click' && !event.currentTarget.getAttribute('onclick').includes('folytatElozmeny')) {
+            document.getElementById('ev').value = 1;
+            document.getElementById('resz').value = 1;
         }
 
-        // 3. Interaktív Rendszerstatisztika és Log szimuláció
-        const cpuEl = document.getElementById('cpuLoad');
-        const memEl = document.getElementById('memUsage');
-        const logEl = document.getElementById('terminalLog');
+        utolsoTipus = tipus; 
+        utolsoId = id; 
+        utolsoCim = cim; 
+        utolsoPoszter = poszter;
 
-        const logs = [
-            "Adatcsomag ellenőrizve...",
-            "Biztonsági protokoll rendben...",
-            "Processzor magok optimalizálva.",
-            "Új feladat fogadva a szerverről.",
-            "Memória szemétgyűjtés lefutott.",
-            "VORTEX protokoll stabil."
-        ];
+        const iframe = document.getElementById('lejatszo');
+        const statuszBox = document.getElementById('statuszUzenet');
+        document.getElementById('sorozatVezerlo').style.display = (tipus == 'movie') ? 'none' : 'block';
+        document.getElementById('videoSzekcio').style.display = 'block';
 
-        function updateStats() {
-            // CPU és Memória értékek generálása
-            const cpu = Math.floor(Math.random() * 45) + 15;
-            const mem = Math.floor(Math.random() * 20) + 60;
+        elozmenyMentese(tipus, id, cim, poszter);
+
+        if (tipus === 'movie') {
+            statuszBox.style.display = 'none';
+            iframe.style.display = 'block';
+            iframe.src = `${baseUrl}movie/${id}`;
+            return;
+        }
+
+        const evad = document.getElementById('ev').value;
+        const resz = document.getElementById('resz').value;
+
+        try {
+            const response = await fetch(`https://api.themoviedb.org/3/tv/${id}/season/${evad}/episode/${resz}?api_key=${apiKey}&language=hu-HU`);
             
-            cpuEl.innerText = cpu + '%';
-            memEl.innerText = mem + '%';
-
-            // Időnkénti log sor hozzáadása
-            if (Math.random() > 0.6) {
-                const randomLog = logs[Math.floor(Math.random() * logs.length)];
-                logEl.innerHTML += `<br>> ${randomLog}`;
-                logEl.scrollTop = logEl.scrollHeight;
+            if (!response.ok) {
+                iframe.style.display = 'none';
+                iframe.src = '';
+                statuszBox.style.display = 'block';
+                statuszBox.innerHTML = `<h3>NINCS ELÉRHETŐ EPIZÓD</h3><p>A(z) ${evad}. évad ${resz}. része még nincs hivatalosan bejelentve a TMDB adatbázisában.</p>`;
+                return;
             }
+
+            const epData = await response.json();
+            const airDateStr = epData.air_date;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (!airDateStr) {
+                iframe.style.display = 'none';
+                iframe.src = '';
+                statuszBox.style.display = 'block';
+                statuszBox.innerHTML = `<h3>HAMAROSAN ÉRKEZIK</h3><p>A(z) ${evad}. évad ${resz}. részének pontos megjelenési dátuma még nem ismert.</p>`;
+                return;
+            }
+
+            const airDate = new Date(airDateStr);
+            airDate.setHours(0, 0, 0, 0);
+
+            if (airDate > today) {
+                const formazottDatum = airDate.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' });
+                iframe.style.display = 'none';
+                iframe.src = '';
+                statuszBox.style.display = 'block';
+                statuszBox.innerHTML = `
+                    <h3>⏳ HAMAROSAN ÉRKEZIK</h3>
+                    <p><strong>${cim}</strong> – ${evad}. évad ${resz}. rész</p>
+                    <p style="color:#FFD700; font-weight:bold; font-size:16px; margin-top:10px;">Várható premier: ${formazottDatum}</p>
+                    <p style="font-size:12px; color:#999; margin-top:8px;">A lejátszás a megjelenés napján automatikusan elérhetővé válik.</p>
+                `;
+                return;
+            }
+
+            statuszBox.style.display = 'none';
+            iframe.style.display = 'block';
+            iframe.src = `${baseUrl}tv/${id}/${evad}/${resz}`;
+
+        } catch (err) {
+            statuszBox.style.display = 'none';
+            iframe.style.display = 'block';
+            iframe.src = `${baseUrl}tv/${id}/${evad}/${resz}`;
+        }
+    }
+
+    async function kovetkezoResz() {
+        if (utolsoTipus !== 'tv' || !utolsoId) return;
+
+        let jelenlegiEvad = parseInt(document.getElementById('ev').value) || 1;
+        let jelenlegiResz = parseInt(document.getElementById('resz').value) || 1;
+
+        try {
+            const res = await fetch(`https://api.themoviedb.org/3/tv/${utolsoId}/season/${jelenlegiEvad}?api_key=${apiKey}`);
+            if (res.ok) {
+                const seasonData = await res.json();
+                const osszesResz = seasonData.episodes ? seasonData.episodes.length : 0;
+
+                if (osszesResz > 0 && jelenlegiResz >= osszesResz) {
+                    jelenlegiEvad += 1;
+                    jelenlegiResz = 1;
+                } else {
+                    jelenlegiResz += 1;
+                }
+            } else {
+                jelenlegiResz += 1;
+            }
+        } catch (e) {
+            jelenlegiResz += 1;
         }
 
-        // Időzítők indítása
-        setInterval(drawMatrix, 30);
-        setInterval(updateStats, 1500);
-    </script>
+        document.getElementById('ev').value = jelenlegiEvad;
+        document.getElementById('resz').value = jelenlegiResz;
+        lejatszas(utolsoTipus, utolsoId, utolsoCim, utolsoPoszter);
+    }
+
+    window.addEventListener("message", (event) => {
+        const autoNext = document.getElementById('autoNextKapcsolo');
+        if (!autoNext || !autoNext.checked || utolsoTipus !== 'tv') return;
+
+        if (event.data && (
+            event.data.event === "ended" || 
+            event.data === "video_ended" || 
+            (typeof event.data === 'string' && event.data.includes('"event":"ended"'))
+        )) {
+            kovetkezoResz();
+        }
+    });
+
+    async function kereses() {
+        const q = document.getElementById('keresoInput').value;
+        if(!q) return;
+        const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${q}&language=hu-HU`);
+        const d = await res.json();
+        const t = document.getElementById('tartalom');
+        t.innerHTML = `<div style="padding:10px; font-weight:bold;">Találatok: ${q}</div><div id="tal" style="display:flex; overflow-x:auto; gap:10px; padding:10px;"></div>`;
+        
+        d.results.forEach(x => {
+            if(x.poster_path) {
+                const cim = x.title || x.name || '';
+                const safeCim = cim.replace(/'/g, "\\'");
+                document.getElementById('tal').innerHTML += `
+                    <div class="kartya">
+                        <div onclick="lejatszas('${x.media_type}', ${x.id}, '${safeCim}', '${x.poster_path}')" style="cursor:pointer;">
+                            <img src="https://image.tmdb.org/t/p/w200${x.poster_path}">
+                            <div class="kartya-cim">${cim}</div>
+                        </div>
+                        <button class="info-gomb" onclick="megnyitInfo('${x.media_type}', ${x.id}, '${safeCim}', '${x.poster_path}')">ℹ️ Részletek</button>
+                    </div>`;
+            }
+        });
+    }
+
+    async function feltolt(btn, oid, tipus = 'movie') {
+        document.querySelectorAll('.studio-btn').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        const t = document.getElementById('tartalom');
+        t.innerHTML = "Betöltés...";
+        const res = await fetch(`https://api.themoviedb.org/3/genre/${tipus}/list?api_key=${apiKey}&language=hu-HU`);
+        const data = await res.json();
+        t.innerHTML = "";
+        for (const m of data.genres) {
+            const container = document.createElement('div');
+            container.id = 'cont_' + m.id;
+            container.style.display = 'none';
+            container.innerHTML = `<div style="font-weight:bold; padding-left:10px; margin-top:10px;">${m.name}</div><div id="m${m.id}" style="display:flex; overflow-x:auto; padding:10px; gap:10px;"></div>`;
+            t.appendChild(container);
+            await betoltMufaj(m.id, tipus, 'm' + m.id, net[oid], container);
+        }
+    }
+
+    async function betoltMufaj(genreId, tipus, targetId, networkId, container) {
+        let url = `https://api.themoviedb.org/3/discover/${tipus}?api_key=${apiKey}&with_genres=${genreId}&language=hu-HU` + (networkId ? `&with_networks=${networkId}` : '');
+        try {
+            const d = await (await fetch(url)).json();
+            const target = document.getElementById(targetId);
+            if(d.results && d.results.length > 0) {
+                d.results.forEach(x => {
+                    if(x.poster_path) {
+                        const cim = x.title || x.name || '';
+                        const safeCim = cim.replace(/'/g, "\\'");
+                        target.innerHTML += `
+                            <div class="kartya">
+                                <div onclick="lejatszas('${tipus}', ${x.id}, '${safeCim}', '${x.poster_path}')" style="cursor:pointer;">
+                                    <img src="https://image.tmdb.org/t/p/w200${x.poster_path}">
+                                    <div class="kartya-cim">${cim}</div>
+                                </div>
+                                <button class="info-gomb" onclick="megnyitInfo('${tipus}', ${x.id}, '${safeCim}', '${x.poster_path}')">ℹ️ Részletek</button>
+                            </div>`;
+                    }
+                });
+                container.style.display = 'block';
+            }
+        } catch(e) {}
+    }
+    
+    feltolt(null, 'movie');
+</script>
 </body>
 </html>
