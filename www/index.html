@@ -2,25 +2,75 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PHOENIX MOZI - MASTER V4.1.19BÉTA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pro 3D Építész & Valódi Keretek</title>
     <style>
-        :root { --main-red: #e50914; --bg-blue: #E3F2FD; --gold: #FFD700; }
-        body { background-color: var(--bg-blue); font-family: sans-serif; margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
-        header { background: #fff; padding: 10px; border-bottom: 3px solid #BBDEFB; position: sticky; top: 0; z-index: 100; text-align: center; }
-        .kereso-sor { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; align-items: center; }
-        .studio-nav { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; padding-bottom: 5px; }
-        .studio-btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 11px; font-weight: bold; transition: background 0.3s; }
-        .studio-btn.active { background-color: var(--gold); border-color: #DAA520; }
-        #tartalom { flex: 1; padding: 10px; }
-        footer { background: #fff; padding: 15px; text-align: center; font-size: 10px; color: #666; border-top: 1px solid #ccc; margin-top: 20px; }
-        #videoSzekcio { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; }
-        #lejatszo { width:100%; height:60%; border:none; }
-        .lejatszo-valto { padding: 8px; background: #333; color: white; margin: 2px; cursor: pointer; border: none; border-radius: 4px; font-size: 12px;}
-        .vezerlo { color: white; text-align: center; padding: 10px; }
-        .vezerlo input { width: 50px; padding: 5px; }
-        #micBtn { cursor: pointer; border-radius: 50%; padding: 5px 10px; border: 1px solid #ccc; background: #fff; font-size: 16px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: #fff; font-size: 11px; }
+        
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
+
+        #topbar { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 44px; 
+            background: #18181b; border-bottom: 2px solid #ea580c; 
+            display: flex; align-items: center; overflow-x: auto; overflow-y: hidden;
+            padding: 0 4px; gap: 4px; z-index: 9999; white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        #topbar::-webkit-scrollbar { display: none; }
+
+        .logo { font-weight: bold; color: #f97316; font-size: 11px; padding: 0 6px; flex-shrink: 0; }
+
+        .top-btn { 
+            background: #27272a; color: #fff; border: 1px solid #3f3f46; 
+            padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 10px;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer; text-decoration: none;
+            flex-shrink: 0; height: 32px; transition: background 0.2s;
+        }
+        .top-btn:hover { background: #3f3f46; }
+        .top-btn:active { background: #ea580c; }
+        .btn-success { background: #16a34a; border-color: #22c55e; }
+        .btn-warning { background: #d97706; border-color: #f59e0b; }
+        .btn-danger { background: #dc2626; border-color: #ef4444; }
+        .btn-blue { background: #2563eb; border-color: #3b82f6; }
+        .top-btn.active-mode { background: #ea580c; border-color: #fff; }
+
+        .panel {
+            position: fixed; top: 50px; left: 8px; right: 8px; max-height: calc(100vh - 100px);
+            background: rgba(24, 24, 27, 0.95); border: 2px solid #ea580c; border-radius: 12px;
+            z-index: 10000; display: none; flex-direction: column; padding: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+            overflow-y: auto;
+        }
+        .panel.active { display: flex; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: bold; color: #f97316; border-bottom: 1px solid #3f3f46; padding-bottom: 6px; }
+        
+        .section-title { font-size: 10px; color: #a1a1aa; margin: 10px 0 4px 0; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+        .control-group { margin-bottom: 8px; background: #121212; padding: 8px; border-radius: 6px; border: 1px solid #27272a; }
+        .control-label { display: flex; justify-content: space-between; margin-bottom: 4px; color: #d4d4d8; font-size: 10px; }
+        .slider { width: 100%; accent-color: #ea580c; }
+        .number-input { width: 60px; background: #27272a; border: 1px solid #3f3f46; color: #fff; border-radius: 4px; text-align: center; font-size: 10px; }
+
+        #selection-info { background: #09090b; color: #22c55e; padding: 6px; border-radius: 6px; font-weight: bold; font-size: 10px; margin-bottom: 8px; border: 1px solid #16a34a; text-align: center; }
+
+        .color-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
+        .color-swatch { width: 100%; height: 24px; border-radius: 4px; border: 1px solid #3f3f46; cursor: pointer; }
+        .color-swatch:active { transform: scale(0.95); border-color: #fff; }
+
+        #bottom-bar { 
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 44px; 
+            background: #18181b; border-top: 1px solid #3f3f46; 
+            display: flex; align-items: center; justify-content: space-around; padding: 0 4px; 
+            z-index: 9999; 
+        }
+        #mode-indicator { position: fixed; top: 48px; left: 50%; transform: translateX(-50%); background: rgba(24, 24, 27, 0.9); color: #22c55e; padding: 3px 10px; border-radius: 10px; font-size: 9px; z-index: 999; border: 1px solid #16a34a; pointer-events: none; }
     </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
 
 <meta name="theme-color" content="#ffffff">
 <meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
@@ -59,7 +109,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>82</span></div>
+  <div id="vx-splash-logo"><span>9</span></div>
   
   
   
@@ -71,201 +121,468 @@
   }, 1000);
 </script>
 
-<header>
-    <div style="font-weight:900; color:var(--main-red); cursor:pointer; margin-bottom:10px;" onclick="location.reload()">PHOENIX MOZI</div>
-    <div class="kereso-sor">
-        <input type="text" id="keresoInput" placeholder="Keresés...">
-        <button onclick="kereses()">🔍 OK</button>
-        <button id="micBtn" onclick="startVoiceSearch()" title="Hang alapú keresés">🎤</button>
+    <div id="mode-indicator">Mód: 👁️ Forgatás / Nézet</div>
+
+    <div id="topbar">
+        <span class="logo">Pro 3D</span>
+        <button class="top-btn btn-warning" onclick="openPanel('build-panel')">🏗️ Építés</button>
+        <button class="top-btn btn-success" onclick="openPanel('parts-panel')">🔧 Elemek & Anyagok</button>
+        <button class="top-btn btn-blue" onclick="duplicateSelected()">📋 Másolat</button>
+        <button class="top-btn" id="btn-select-mode" onclick="toggleSelectionMode()">🎯 Kijelöl</button>
+        <button class="top-btn btn-danger" onclick="deleteSelected()">🗑️ Törlés</button>
     </div>
-    <div class="studio-nav">
-        <button class="studio-btn" onclick="feltolt(this, 'movie')">FILMEK</button>
-        <button class="studio-btn" onclick="feltolt(this, 'tv')">SOROZATOK</button>
-        <button class="studio-btn" onclick="feltolt(this, 'netflix', 'tv')">NETFLIX</button>
-        <button class="studio-btn" onclick="feltolt(this, 'disney', 'tv')">DISNEY+</button>
-        <button class="studio-btn" onclick="feltolt(this, 'skyshowtime', 'movie')">SKYSHO</button>
-        <button class="studio-btn" onclick="feltolt(this, 'max', 'tv')">HBO MAX</button>
-        <button class="studio-btn" onclick="feltolt(this, 'prime', 'tv')">PRIME VIDEO</button>
-        <button class="studio-btn" onclick="feltolt(this, 'apple', 'tv')">APPLE TV+</button>
-        <button class="studio-btn" onclick="feltolt(this, 'paramount', 'tv')">PARAMOUNT+</button>
-        <button class="studio-btn" onclick="megjelenitElozmenyek()">ELŐZMÉNYEK</button>
+
+    <!-- Építő Panel -->
+    <div id="build-panel" class="panel">
+        <div class="panel-header">
+            <span>Új Alapelem Építése</span>
+            <button class="top-btn btn-danger" onclick="closePanel('build-panel')">X Bezárás</button>
+        </div>
+        <div class="panel-content">
+            <div class="section-title">Keretek & Nyílászáró elemek</div>
+            <div class="btn-grid">
+                <button class="top-btn btn-success" onclick="addShape('door_frame')">🚪 Lyukas Ajtótok (Keret)</button>
+                <button class="top-btn btn-success" onclick="addShape('window_frame')">🪟 Lyukas Ablakkeret</button>
+                <button class="top-btn btn-success" onclick="addShape('door_panel')">🚪 Ajtólap</button>
+                <button class="top-btn btn-success" onclick="addShape('window_glass')">💧 Üvegtábla (Kék)</button>
+                <button class="top-btn btn-success" onclick="addShape('door_handle')">⚙️ Kilincs</button>
+            </div>
+            <div class="section-title">Szerkezeti elemek</div>
+            <div class="btn-grid">
+                <button class="top-btn btn-success" onclick="addShape('wall')">🧱 Széles Fal</button>
+                <button class="top-btn btn-success" onclick="addShape('box')">📦 Kocka</button>
+                <button class="top-btn btn-success" onclick="addShape('cylinder')">🏛️ Henger</button>
+                <button class="top-btn btn-success" onclick="addShape('plank')">🪵 Deszka</button>
+                <button class="top-btn btn-success" onclick="addShape('beam')">🪵 Gerenda</button>
+            </div>
+        </div>
     </div>
-</header>
 
-<div id="tartalom"></div>
+    <!-- Alkatrész Panel & Beállítások -->
+    <div id="parts-panel" class="panel">
+        <div class="panel-header">
+            <span>Kijelölt Elem & Beállítások</span>
+            <button class="top-btn btn-danger" onclick="closePanel('parts-panel')">X Bezárás</button>
+        </div>
+        <div class="panel-content">
+            <div id="selection-info">Nincs kiválasztva elem</div>
+            
+            <div class="section-title">📐 Pontos Transzformáció & Dőlésszögek</div>
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Elforgatás X (Dőlés előre/hátra):</span>
+                    <input type="number" id="rotX-num" class="number-input" value="0" onchange="updateTransformFromInputs()"> °
+                </div>
+                <input type="range" id="rotX" class="slider" min="-180" max="180" value="0" oninput="updateTransformFromSliders()">
 
-<footer>
-    <div>PHOENIX MOZI © 2026. Minden jog fenntartva. verzio:4.1.20( béta) </div>
-</footer>
+                <div class="control-label" style="margin-top:6px;">
+                    <span>Elforgatás Y (Forgatás jobbra/balra):</span>
+                    <input type="number" id="rotY-num" class="number-input" value="0" onchange="updateTransformFromInputs()"> °
+                </div>
+                <input type="range" id="rotY" class="slider" min="-180" max="180" value="0" oninput="updateTransformFromSliders()">
 
-<div id="videoSzekcio">
-    <div style="text-align:center; padding:10px;">
-        <button class="lejatszo-valto" onclick="valtsLejatszo('https://vidsrc.to/embed/')">Lejátszó 1</button>
-        <button class="lejatszo-valto" onclick="valtsLejatszo('https://vidsrc.cc/v2/embed/')">Lejátszó 2</button>
-        <button class="lejatszo-valto" style="background:red;" onclick="document.getElementById('videoSzekcio').style.display='none'">❌ BEZÁR</button>
+                <div class="control-label" style="margin-top:6px;">
+                    <span>Elforgatás Z (Dőlés oldalra):</span>
+                    <input type="number" id="rotZ-num" class="number-input" value="0" onchange="updateTransformFromInputs()"> °
+                </div>
+                <input type="range" id="rotZ" class="slider" min="-180" max="180" value="0" oninput="updateTransformFromSliders()">
+
+                <button class="top-btn btn-warning" onclick="resetRotation()" style="width:100%; margin-top:8px; justify-content:center;">
+                    🔄 Dőlésszögek Nullázása (0°)
+                </button>
+            </div>
+
+            <div class="section-title">Anyagok & Textúrák</div>
+            <div class="btn-grid" style="margin-bottom: 8px;">
+                <button class="top-btn" onclick="setSelectedMaterial('wood')">🪵 Rücskös Fa</button>
+                <button class="top-btn" onclick="setSelectedMaterial('rough')">🪨 Rücskös Kő</button>
+                <button class="top-btn" onclick="setSelectedMaterial('brick')">🧱 Tégla</button>
+                <button class="top-btn" onclick="setSelectedMaterial('metal')">⚙️ Fém</button>
+                <button class="top-btn" onclick="setSelectedMaterial('sandwich')">🥪 Bordás Panel</button>
+                <button class="top-btn" onclick="setSelectedMaterial('concrete')">🏗️ Beton</button>
+                <button class="top-btn btn-blue" onclick="setSelectedMaterial('glass')">💧 Kék Áttetsző Üveg</button>
+                <button class="top-btn" onclick="setSelectedMaterial('white')">⬜ Fehér</button>
+            </div>
+
+            <div class="control-group">
+                <label><b>Színpaletta:</b></label>
+                <div class="color-grid" id="color-palette-grid"></div>
+            </div>
+        </div>
     </div>
-    <iframe id="lejatszo" allow="fullscreen" allowfullscreen></iframe>
-    <div id="sorozatVezerlo" class="vezerlo" style="display:none;">
-        Évad: <input type="number" id="ev" value="1"> 
-        Rész: <input type="number" id="resz" value="1"> 
-        <button class="lejatszo-valto" onclick="lejatszas(utolsoTipus, utolsoId, utolsoCim, utolsoPoszter)">VÁLTÁS</button>
+
+    <div id="canvas-container"></div>
+
+    <div id="bottom-bar">
+        <button class="top-btn" onclick="setGizmoMode('translate')" title="Mozgatás">↔️ G (Mozgat)</button>
+        <button class="top-btn" onclick="setGizmoMode('rotate')" title="Forgatás">🔄 R (Forgat)</button>
+        <button class="top-btn" onclick="setGizmoMode('scale')" title="Méretezés">📈 S (Méretez)</button>
+        <button class="top-btn btn-blue" onclick="focusSelected()" title="Fókusz">🔍 Fókusz</button>
     </div>
-</div>
 
-<script>
-    const apiKey = 'e51122b12f3367589e72ca612adb695c';
-    const net = {
-        netflix: 213, 
-        disney: 2739, 
-        skyshowtime: 113400, 
-        max: 1899,
-        prime: 1024,
-        apple: 2552,
-        paramount: 4330
-    };
-    let baseUrl = 'https://vidsrc.to/embed/';
-    let utolsoTipus = 'movie';
-    let utolsoId = '';
-    let utolsoCim = '';
-    let utolsoPoszter = '';
+    <script>
+        let scene, camera, renderer, orbitControls, transformControls;
+        let selectedObject = null;
+        let isSelectionMode = false;
 
-    // Hangfelismerő inicializálása
-    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-    recognition.lang = 'hu-HU';
+        let raycaster = new THREE.Raycaster();
+        let mouse = new THREE.Vector2();
+        const objects = [];
 
-    function startVoiceSearch() {
-        const micBtn = document.getElementById('micBtn');
-        micBtn.style.backgroundColor = 'red';
-        micBtn.innerText = '🔴';
-        recognition.start();
-    }
+        const colors40 = [
+            "#ffffff", "#e8dfd1", "#baa892", "#9c8b74", "#6e5e49", "#3b3024", "#dcdcdc", "#787878",
+            "#ff4d4d", "#cc0000", "#ff9933", "#e67e22", "#ffd700", "#f1c40f", "#2ecc71", "#27ae60",
+            "#117a65", "#1abc9c", "#3498db", "#2980b9", "#9b59b6", "#8e44ad", "#e91e63", "#c0392b"
+        ];
 
-    recognition.onresult = function(event) {
-        const transcript = event.results[0][0].transcript;
-        document.getElementById('keresoInput').value = transcript;
-        resetMic();
-        kereses();
-    };
+        init();
+        buildColorPalette();
+        animate();
 
-    recognition.onend = function() { resetMic(); };
-    recognition.onerror = function() { resetMic(); alert("Hangfelismerési hiba."); };
+        function init() {
+            const container = document.getElementById('canvas-container');
 
-    function resetMic() {
-        const micBtn = document.getElementById('micBtn');
-        micBtn.style.backgroundColor = '#fff';
-        micBtn.innerText = '🎤';
-    }
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a1a);
 
-    function valtsLejatszo(url) { 
-        baseUrl = url; 
-        let finalUrl = (utolsoTipus == 'movie') ? `${baseUrl}movie/${utolsoId}` : `${baseUrl}tv/${utolsoId}/${document.getElementById('ev').value}/${document.getElementById('resz').value}`;
-        document.getElementById('lejatszo').src = finalUrl;
-    }
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(5, 5, 8);
 
-    function elozmenyMentese(tipus, id, cim, poszter) {
-        let elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
-        const ujElem = { tipus, id, cim, poszter, ido: new Date().toLocaleDateString() };
-        elozmenyek = elozmenyek.filter(item => item.id !== id);
-        elozmenyek.unshift(ujElem);
-        if(elozmenyek.length > 20) elozmenyek.pop();
-        localStorage.setItem('phoenix_elozmenyek', JSON.stringify(elozmenyek));
-    }
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
 
-    function megjelenitElozmenyek() {
-        const elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
-        const t = document.getElementById('tartalom');
-        t.innerHTML = `<div style="padding:20px;"><h2>Előzmények</h2><button class="studio-btn" onclick="feltolt(null, 'movie')">Vissza a főoldalra</button><div id="elozmenyLista" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:15px;"></div></div>`;
-        const lista = document.getElementById('elozmenyLista');
-        
-        if(elozmenyek.length === 0) {
-            lista.innerHTML = "Még nincsenek előzmények.";
-            return;
+            orbitControls = new THREE.OrbitControls(camera, renderer.domElement);
+            orbitControls.enableDamping = true;
+
+            transformControls = new THREE.TransformControls(camera, renderer.domElement);
+            transformControls.addEventListener('dragging-changed', (e) => { 
+                orbitControls.enabled = !e.value; 
+                if (!e.value) updateInputsFromTransform(); 
+            });
+            transformControls.addEventListener('change', () => { updateInputsFromTransform(); });
+            scene.add(transformControls);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(5, 10, 7);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            scene.add(new THREE.GridHelper(20, 20, 0xf97316, 0x333333));
+
+            window.addEventListener('pointerup', onCanvasPointerUp);
         }
 
-        elozmenyek.forEach(x => {
-            const poszterUrl = x.poszter ? `https://image.tmdb.org/t/p/w200${x.poszter}` : 'https://via.placeholder.com/90x135?text=Nincs+kep';
-            lista.innerHTML += `
-                <div style="width:100px; text-align:center; cursor:pointer;" onclick="lejatszas('${x.tipus}', ${x.id}, '${x.cim ? x.cim.replace(/'/g, "\\'") : ''}', '${x.poszter || ''}')">
-                    <img src="${poszterUrl}" width="90" style="border-radius:8px; height:135px; object-fit:cover;">
-                    <div style="font-size:10px; font-weight:bold; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${x.cim || 'Ismeretlen'}</div>
-                    <div style="font-size:9px; color:#666;">${x.ido}</div>
-                </div>`;
-        });
-    }
+        function createProceduralTexture(type) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512; canvas.height = 512;
+            const ctx = canvas.getContext('2d');
 
-    function lejatszas(tipus, id, cim, poszter) {
-        utolsoTipus = tipus; 
-        utolsoId = id; 
-        utolsoCim = cim; 
-        utolsoPoszter = poszter;
-
-        elozmenyMentese(tipus, id, cim, poszter);
-        let url = (tipus == 'movie') ? `${baseUrl}movie/${id}` : `${baseUrl}tv/${id}/${document.getElementById('ev').value}/${document.getElementById('resz').value}`;
-        document.getElementById('sorozatVezerlo').style.display = (tipus == 'movie') ? 'none' : 'block';
-        document.getElementById('lejatszo').src = url;
-        document.getElementById('videoSzekcio').style.display = 'block';
-    }
-
-    async function kereses() {
-        const q = document.getElementById('keresoInput').value;
-        if(!q) return;
-        const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${q}&language=hu-HU`);
-        const d = await res.json();
-        const t = document.getElementById('tartalom');
-        t.innerHTML = `<div style="padding:10px; font-weight:bold;">Találatok: ${q}</div><div id="tal" style="display:flex; overflow-x:auto; gap:10px; padding:10px;"></div>`;
-        
-        d.results.forEach(x => {
-            if(x.poster_path) {
-                const cim = x.title || x.name || '';
-                document.getElementById('tal').innerHTML += `
-                    <div onclick="lejatszas('${x.media_type}', ${x.id}, '${cim.replace(/'/g, "\\'")}', '${x.poster_path}')" style="min-width:100px; cursor:pointer; text-align:center;">
-                        <img src="https://image.tmdb.org/t/p/w200${x.poster_path}" width="90" style="border-radius:8px; height:135px; object-fit:cover;">
-                        <div style="font-size:10px; font-weight:bold; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cim}</div>
-                    </div>`;
+            if (type === 'wood') {
+                ctx.fillStyle = '#8a5a36'; ctx.fillRect(0, 0, 512, 512);
+                ctx.fillStyle = '#5c3a21';
+                for (let i = 0; i < 4000; i++) ctx.fillRect(Math.random() * 512, Math.random() * 512, Math.random() * 80 + 10, 2);
+            } else if (type === 'rough' || type === 'concrete') {
+                ctx.fillStyle = type === 'concrete' ? '#888888' : '#666666'; ctx.fillRect(0, 0, 512, 512);
+                for (let i = 0; i < 15000; i++) {
+                    const val = Math.floor(Math.random() * 200);
+                    ctx.fillStyle = `rgb(${val},${val},${val})`;
+                    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+                }
+            } else if (type === 'brick') {
+                ctx.fillStyle = '#b23b23'; ctx.fillRect(0, 0, 512, 512);
+                ctx.strokeStyle = '#d9c8b4'; ctx.lineWidth = 4;
+                for (let y = 0; y < 512; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+                for (let y = 0; y < 512; y += 32) {
+                    const offset = (y / 32) % 2 === 0 ? 0 : 32;
+                    for (let x = offset; x < 512; x += 64) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke(); }
+                }
+            } else if (type === 'sandwich') {
+                ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 512, 512);
+                ctx.fillStyle = '#1e293b';
+                for (let y = 0; y < 512; y += 16) ctx.fillRect(0, y, 512, 6);
             }
-        });
-    }
 
-    async function feltolt(btn, oid, tipus = 'movie') {
-        document.querySelectorAll('.studio-btn').forEach(b => b.classList.remove('active'));
-        if(btn) btn.classList.add('active');
-        const t = document.getElementById('tartalom');
-        t.innerHTML = "Betöltés...";
-        const res = await fetch(`https://api.themoviedb.org/3/genre/${tipus}/list?api_key=${apiKey}&language=hu-HU`);
-        const data = await res.json();
-        t.innerHTML = "";
-        for (const m of data.genres) {
-            const container = document.createElement('div');
-            container.id = 'cont_' + m.id;
-            container.style.display = 'none';
-            container.innerHTML = `<div style="font-weight:bold; padding-left:10px; margin-top:10px;">${m.name}</div><div id="m${m.id}" style="display:flex; overflow-x:auto; padding:10px; gap:10px;"></div>`;
-            t.appendChild(container);
-            await betoltMufaj(m.id, tipus, 'm' + m.id, net[oid], container);
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.wrapS = THREE.RepeatWrapping; texture.wrapT = THREE.RepeatWrapping;
+            return texture;
         }
-    }
 
-    async function betoltMufaj(genreId, tipus, targetId, networkId, container) {
-        let url = `https://api.themoviedb.org/3/discover/${tipus}?api_key=${apiKey}&with_genres=${genreId}&language=hu-HU` + (networkId ? `&with_networks=${networkId}` : '');
-        try {
-            const d = await (await fetch(url)).json();
-            const target = document.getElementById(targetId);
-            if(d.results && d.results.length > 0) {
-                d.results.forEach(x => {
-                    if(x.poster_path) {
-                        const cim = x.title || x.name || '';
-                        target.innerHTML += `
-                            <div onclick="lejatszas('${tipus}', ${x.id}, '${cim.replace(/'/g, "\\'")}', '${x.poster_path}')" style="min-width:100px; cursor:pointer; text-align:center;">
-                                <img src="https://image.tmdb.org/t/p/w200${x.poster_path}" width="90" style="border-radius:8px; height:135px; object-fit:cover;">
-                                <div style="font-size:10px; font-weight:bold; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cim}</div>
-                            </div>`;
-                    }
+        const materials = {
+            wood: new THREE.MeshStandardMaterial({ map: createProceduralTexture('wood'), roughness: 0.8 }),
+            rough: new THREE.MeshStandardMaterial({ map: createProceduralTexture('rough'), roughness: 0.9 }),
+            brick: new THREE.MeshStandardMaterial({ map: createProceduralTexture('brick'), roughness: 0.7 }),
+            metal: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }),
+            sandwich: new THREE.MeshStandardMaterial({ map: createProceduralTexture('sandwich'), roughness: 0.4 }),
+            concrete: new THREE.MeshStandardMaterial({ map: createProceduralTexture('concrete'), roughness: 0.9 }),
+            white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
+            glass: new THREE.MeshPhysicalMaterial({ color: 0x3498db, transparent: true, opacity: 0.4, roughness: 0.1, transmission: 0.9 })
+        };
+
+        // Valódi lyukas keret építése 3 vagy 4 különálló lécből
+        function createHollowFrame(w, h, depth, thickness, isDoorFrame, defaultMat) {
+            const frameGroup = new THREE.Group();
+
+            const mat = defaultMat.clone();
+            const leftGeo = new THREE.BoxGeometry(thickness, h, depth);
+            const leftMesh = new THREE.Mesh(leftGeo, mat);
+            leftMesh.position.set(-w / 2 + thickness / 2, h / 2, 0);
+            frameGroup.add(leftMesh);
+
+            const rightGeo = new THREE.BoxGeometry(thickness, h, depth);
+            const rightMesh = new THREE.Mesh(rightGeo, mat);
+            rightMesh.position.set(w / 2 - thickness / 2, h / 2, 0);
+            frameGroup.add(rightMesh);
+
+            const topGeo = new THREE.BoxGeometry(w, thickness, depth);
+            const topMesh = new THREE.Mesh(topGeo, mat);
+            topMesh.position.set(0, h - thickness / 2, 0);
+            frameGroup.add(topMesh);
+
+            if (!isDoorFrame) {
+                const botGeo = new THREE.BoxGeometry(w, thickness, depth);
+                const botMesh = new THREE.Mesh(botGeo, mat);
+                botMesh.position.set(0, thickness / 2, 0);
+                frameGroup.add(botMesh);
+            }
+
+            return frameGroup;
+        }
+
+        function addShape(type) {
+            let targetObj;
+
+            if (type === 'door_frame') {
+                targetObj = createHollowFrame(1.0, 2.1, 0.12, 0.08, true, materials.wood);
+                targetObj.name = "Lyukas Ajtótok";
+            } else if (type === 'window_frame') {
+                targetObj = createHollowFrame(1.0, 1.0, 0.1, 0.08, false, materials.white);
+                targetObj.name = "Lyukas Ablakkeret";
+            } else {
+                let geometry, mat, name;
+                if (type === 'door_panel') {
+                    geometry = new THREE.BoxGeometry(0.84, 2.0, 0.06);
+                    mat = materials.rough.clone();
+                    name = "Ajtólap";
+                } else if (type === 'window_glass') {
+                    geometry = new THREE.BoxGeometry(0.84, 0.84, 0.03);
+                    mat = materials.glass.clone();
+                    name = "Üvegtábla (Kék)";
+                } else if (type === 'door_handle') {
+                    geometry = new THREE.BoxGeometry(0.04, 0.12, 0.08);
+                    mat = materials.metal.clone();
+                    name = "Kilincs";
+                } else if (type === 'wall') {
+                    geometry = new THREE.BoxGeometry(1.0, 1.0, 0.2);
+                    mat = materials.wood.clone();
+                    name = "Fal";
+                } else if (type === 'box') {
+                    geometry = new THREE.BoxGeometry(1.0, 1.0, 1.0);
+                    mat = materials.wood.clone();
+                    name = "Kocka";
+                } else if (type === 'cylinder') {
+                    geometry = new THREE.CylinderGeometry(0.5, 0.5, 1.0, 32);
+                    mat = materials.wood.clone();
+                    name = "Henger";
+                } else if (type === 'plank') {
+                    geometry = new THREE.BoxGeometry(1.0, 0.03, 0.2);
+                    mat = materials.wood.clone();
+                    name = "Deszka";
+                } else if (type === 'beam') {
+                    geometry = new THREE.BoxGeometry(0.15, 1.0, 0.15);
+                    mat = materials.wood.clone();
+                    name = "Gerenda";
+                }
+
+                targetObj = new THREE.Mesh(geometry, mat);
+                targetObj.name = name;
+                targetObj.position.set(0, 0.5, 0);
+            }
+
+            scene.add(targetObj);
+            objects.push(targetObj);
+            selectObject(targetObj);
+            closePanel('build-panel');
+        }
+
+        function selectObject(obj) {
+            selectedObject = obj;
+            if (obj && obj !== scene) {
+                transformControls.attach(obj);
+                document.getElementById('selection-info').innerText = "Kiválasztva: " + obj.name;
+                updateInputsFromTransform();
+            } else {
+                transformControls.detach();
+                document.getElementById('selection-info').innerText = "Nincs kiválasztva elem";
+            }
+        }
+
+        function setSelectedMaterial(key) {
+            if (!selectedObject) return;
+            const newMat = materials[key].clone();
+
+            if (selectedObject.isMesh) {
+                selectedObject.material = newMat;
+            } else {
+                selectedObject.traverse((child) => {
+                    if (child.isMesh) child.material = newMat.clone();
                 });
-                container.style.display = 'block';
             }
-        } catch(e) {}
-    }
-    
-    feltolt(null, 'movie');
-</script>
+        }
+
+        function buildColorPalette() {
+            const grid = document.getElementById('color-palette-grid');
+            grid.innerHTML = '';
+            colors40.forEach(hex => {
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch';
+                swatch.style.backgroundColor = hex;
+                swatch.onclick = () => {
+                    if (!selectedObject) return;
+                    if (selectedObject.isMesh && selectedObject.material) {
+                        selectedObject.material.color.set(hex);
+                    } else {
+                        selectedObject.traverse((child) => {
+                            if (child.isMesh && child.material) child.material.color.set(hex);
+                        });
+                    }
+                };
+                grid.appendChild(swatch);
+            });
+        }
+
+        function updateInputsFromTransform() {
+            if (!selectedObject) return;
+            const degX = Math.round(THREE.MathUtils.radToDeg(selectedObject.rotation.x));
+            const degY = Math.round(THREE.MathUtils.radToDeg(selectedObject.rotation.y));
+            const degZ = Math.round(THREE.MathUtils.radToDeg(selectedObject.rotation.z));
+
+            document.getElementById('rotX').value = degX;
+            document.getElementById('rotX-num').value = degX;
+            document.getElementById('rotY').value = degY;
+            document.getElementById('rotY-num').value = degY;
+            document.getElementById('rotZ').value = degZ;
+            document.getElementById('rotZ-num').value = degZ;
+        }
+
+        function updateTransformFromSliders() {
+            if (!selectedObject) return;
+            const rx = parseFloat(document.getElementById('rotX').value);
+            const ry = parseFloat(document.getElementById('rotY').value);
+            const rz = parseFloat(document.getElementById('rotZ').value);
+
+            selectedObject.rotation.set(
+                THREE.MathUtils.degToRad(rx),
+                THREE.MathUtils.degToRad(ry),
+                THREE.MathUtils.degToRad(rz)
+            );
+
+            document.getElementById('rotX-num').value = rx;
+            document.getElementById('rotY-num').value = ry;
+            document.getElementById('rotZ-num').value = rz;
+        }
+
+        function updateTransformFromInputs() {
+            if (!selectedObject) return;
+            const rx = parseFloat(document.getElementById('rotX-num').value) || 0;
+            const ry = parseFloat(document.getElementById('rotY-num').value) || 0;
+            const rz = parseFloat(document.getElementById('rotZ-num').value) || 0;
+
+            selectedObject.rotation.set(
+                THREE.MathUtils.degToRad(rx),
+                THREE.MathUtils.degToRad(ry),
+                THREE.MathUtils.degToRad(rz)
+            );
+
+            document.getElementById('rotX').value = rx;
+            document.getElementById('rotY').value = ry;
+            document.getElementById('rotZ').value = rz;
+        }
+
+        function resetRotation() {
+            if (!selectedObject) return;
+            selectedObject.rotation.set(0, 0, 0);
+            updateInputsFromTransform();
+        }
+
+        function duplicateSelected() {
+            if (!selectedObject) return;
+            const clone = selectedObject.clone();
+            clone.position.x += 1.2;
+            clone.name = selectedObject.name + " (Másolat)";
+            scene.add(clone);
+            objects.push(clone);
+            selectObject(clone);
+        }
+
+        function deleteSelected() {
+            if (selectedObject) {
+                scene.remove(selectedObject);
+                transformControls.detach();
+                const index = objects.indexOf(selectedObject);
+                if (index > -1) objects.splice(index, 1);
+                selectedObject = null;
+            }
+        }
+
+        function toggleSelectionMode() {
+            isSelectionMode = !isSelectionMode;
+            const btn = document.getElementById('btn-select-mode');
+            const indicator = document.getElementById('mode-indicator');
+            if (isSelectionMode) {
+                btn.classList.add('active-mode');
+                indicator.innerText = "Mód: 🎯 Kijelölés (Kattints a tárgyra)";
+                orbitControls.enabled = false;
+            } else {
+                btn.classList.remove('active-mode');
+                indicator.innerText = "Mód: 👁️ Forgatás / Nézet";
+                orbitControls.enabled = true;
+            }
+        }
+
+        function onCanvasPointerUp(event) {
+            if (!isSelectionMode) return;
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(objects, true);
+            if (intersects.length > 0) {
+                let hitObj = intersects[0].object;
+                while (hitObj.parent && hitObj.parent !== scene) {
+                    hitObj = hitObj.parent;
+                }
+                selectObject(hitObj);
+                openPanel('parts-panel');
+            }
+        }
+
+        function setGizmoMode(mode) { transformControls.setMode(mode); }
+
+        function focusSelected() {
+            if (!selectedObject) return;
+            const box = new THREE.Box3().setFromObject(selectedObject);
+            const center = box.getCenter(new THREE.Vector3());
+            camera.position.set(center.x + 3, center.y + 3, center.z + 5);
+            orbitControls.target.copy(center);
+            orbitControls.update();
+        }
+
+        function openPanel(id) { document.getElementById(id).classList.add('active'); }
+        function closePanel(id) { document.getElementById(id).classList.remove('active'); }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            orbitControls.update();
+            renderer.render(scene, camera);
+        }
+    </script>
 </body>
 </html>
