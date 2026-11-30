@@ -1,4 +1,27 @@
-<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>8</title>
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX MOZI - MASTER V4.1.19BÉTA</title>
+    <style>
+        :root { --main-red: #e50914; --bg-blue: #E3F2FD; --gold: #FFD700; }
+        body { background-color: var(--bg-blue); font-family: sans-serif; margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: #fff; padding: 10px; border-bottom: 3px solid #BBDEFB; position: sticky; top: 0; z-index: 100; text-align: center; }
+        .kereso-sor { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; align-items: center; }
+        .studio-nav { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; padding-bottom: 5px; }
+        .studio-btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 11px; font-weight: bold; transition: background 0.3s; }
+        .studio-btn.active { background-color: var(--gold); border-color: #DAA520; }
+        #tartalom { flex: 1; padding: 10px; }
+        footer { background: #fff; padding: 15px; text-align: center; font-size: 10px; color: #666; border-top: 1px solid #ccc; margin-top: 20px; }
+        #videoSzekcio { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; }
+        #lejatszo { width:100%; height:60%; border:none; }
+        .lejatszo-valto { padding: 8px; background: #333; color: white; margin: 2px; cursor: pointer; border: none; border-radius: 4px; font-size: 12px;}
+        .vezerlo { color: white; text-align: center; padding: 10px; }
+        .vezerlo input { width: 50px; padding: 5px; }
+        #micBtn { cursor: pointer; border-radius: 50%; padding: 5px 10px; border: 1px solid #ccc; background: #fff; font-size: 16px; }
+    </style>
+
 <meta name="theme-color" content="#ffffff">
 <meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
 <style>
@@ -32,10 +55,11 @@
     font-family:sans-serif; font-size:12px; font-weight:700;
   }
 </style>
-</head><body>
+</head>
+<body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>8</span></div>
+  <div id="vx-splash-logo"><span>82</span></div>
   
   
   
@@ -45,69 +69,203 @@
     var s = document.getElementById('vx-splash');
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
-</script><script>
-import base64
-import sys
-import urllib.request
-import json
+</script>
 
-def test_github_credentials(username, token, repo_name):
-    """
-    Hitelesítés tesztelése a GitHub API-n keresztül.
-    """
-    print(f"[*] Kapcsolódás a GitHubhoz a következő adatokkal:")
-    print(f"    - Felhasználó: {username}")
-    print(f"    - Repó: {repo_name}")
-    print(f"    - Token hossza: {len(token)} karakter")
-    
-    # API URL összeállítása a repó ellenőrzéséhez
-    url = f"https://api.github.com/repos/{username}/{repo_name}"
-    
-    # Basic Auth fejléc összeállítása a tokennel
-    credentials = f"{username}:{token}"
-    encoded_credentials = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-    
-    headers = {
-        "Authorization": f"Basic {encoded_credentials}",
-        "Accept": "application/vnd.github.v3+json",
-        "User-Agent": "VORTEX-Auth-Tester"
+<header>
+    <div style="font-weight:900; color:var(--main-red); cursor:pointer; margin-bottom:10px;" onclick="location.reload()">PHOENIX MOZI</div>
+    <div class="kereso-sor">
+        <input type="text" id="keresoInput" placeholder="Keresés...">
+        <button onclick="kereses()">🔍 OK</button>
+        <button id="micBtn" onclick="startVoiceSearch()" title="Hang alapú keresés">🎤</button>
+    </div>
+    <div class="studio-nav">
+        <button class="studio-btn" onclick="feltolt(this, 'movie')">FILMEK</button>
+        <button class="studio-btn" onclick="feltolt(this, 'tv')">SOROZATOK</button>
+        <button class="studio-btn" onclick="feltolt(this, 'netflix', 'tv')">NETFLIX</button>
+        <button class="studio-btn" onclick="feltolt(this, 'disney', 'tv')">DISNEY+</button>
+        <button class="studio-btn" onclick="feltolt(this, 'skyshowtime', 'movie')">SKYSHO</button>
+        <button class="studio-btn" onclick="feltolt(this, 'max', 'tv')">HBO MAX</button>
+        <button class="studio-btn" onclick="feltolt(this, 'prime', 'tv')">PRIME VIDEO</button>
+        <button class="studio-btn" onclick="feltolt(this, 'apple', 'tv')">APPLE TV+</button>
+        <button class="studio-btn" onclick="feltolt(this, 'paramount', 'tv')">PARAMOUNT+</button>
+        <button class="studio-btn" onclick="megjelenitElozmenyek()">ELŐZMÉNYEK</button>
+    </div>
+</header>
+
+<div id="tartalom"></div>
+
+<footer>
+    <div>PHOENIX MOZI © 2026. Minden jog fenntartva. verzio:4.1.20( béta) </div>
+</footer>
+
+<div id="videoSzekcio">
+    <div style="text-align:center; padding:10px;">
+        <button class="lejatszo-valto" onclick="valtsLejatszo('https://vidsrc.to/embed/')">Lejátszó 1</button>
+        <button class="lejatszo-valto" onclick="valtsLejatszo('https://vidsrc.cc/v2/embed/')">Lejátszó 2</button>
+        <button class="lejatszo-valto" style="background:red;" onclick="document.getElementById('videoSzekcio').style.display='none'">❌ BEZÁR</button>
+    </div>
+    <iframe id="lejatszo" allow="fullscreen" allowfullscreen></iframe>
+    <div id="sorozatVezerlo" class="vezerlo" style="display:none;">
+        Évad: <input type="number" id="ev" value="1"> 
+        Rész: <input type="number" id="resz" value="1"> 
+        <button class="lejatszo-valto" onclick="lejatszas(utolsoTipus, utolsoId, utolsoCim, utolsoPoszter)">VÁLTÁS</button>
+    </div>
+</div>
+
+<script>
+    const apiKey = 'e51122b12f3367589e72ca612adb695c';
+    const net = {
+        netflix: 213, 
+        disney: 2739, 
+        skyshowtime: 113400, 
+        max: 1899,
+        prime: 1024,
+        apple: 2552,
+        paramount: 4330
+    };
+    let baseUrl = 'https://vidsrc.to/embed/';
+    let utolsoTipus = 'movie';
+    let utolsoId = '';
+    let utolsoCim = '';
+    let utolsoPoszter = '';
+
+    // Hangfelismerő inicializálása
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'hu-HU';
+
+    function startVoiceSearch() {
+        const micBtn = document.getElementById('micBtn');
+        micBtn.style.backgroundColor = 'red';
+        micBtn.innerText = '🔴';
+        recognition.start();
+    }
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('keresoInput').value = transcript;
+        resetMic();
+        kereses();
+    };
+
+    recognition.onend = function() { resetMic(); };
+    recognition.onerror = function() { resetMic(); alert("Hangfelismerési hiba."); };
+
+    function resetMic() {
+        const micBtn = document.getElementById('micBtn');
+        micBtn.style.backgroundColor = '#fff';
+        micBtn.innerText = '🎤';
+    }
+
+    function valtsLejatszo(url) { 
+        baseUrl = url; 
+        let finalUrl = (utolsoTipus == 'movie') ? `${baseUrl}movie/${utolsoId}` : `${baseUrl}tv/${utolsoId}/${document.getElementById('ev').value}/${document.getElementById('resz').value}`;
+        document.getElementById('lejatszo').src = finalUrl;
+    }
+
+    function elozmenyMentese(tipus, id, cim, poszter) {
+        let elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
+        const ujElem = { tipus, id, cim, poszter, ido: new Date().toLocaleDateString() };
+        elozmenyek = elozmenyek.filter(item => item.id !== id);
+        elozmenyek.unshift(ujElem);
+        if(elozmenyek.length > 20) elozmenyek.pop();
+        localStorage.setItem('phoenix_elozmenyek', JSON.stringify(elozmenyek));
+    }
+
+    function megjelenitElozmenyek() {
+        const elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
+        const t = document.getElementById('tartalom');
+        t.innerHTML = `<div style="padding:20px;"><h2>Előzmények</h2><button class="studio-btn" onclick="feltolt(null, 'movie')">Vissza a főoldalra</button><div id="elozmenyLista" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:15px;"></div></div>`;
+        const lista = document.getElementById('elozmenyLista');
+        
+        if(elozmenyek.length === 0) {
+            lista.innerHTML = "Még nincsenek előzmények.";
+            return;
+        }
+
+        elozmenyek.forEach(x => {
+            const poszterUrl = x.poszter ? `https://image.tmdb.org/t/p/w200${x.poszter}` : 'https://via.placeholder.com/90x135?text=Nincs+kep';
+            lista.innerHTML += `
+                <div style="width:100px; text-align:center; cursor:pointer;" onclick="lejatszas('${x.tipus}', ${x.id}, '${x.cim ? x.cim.replace(/'/g, "\\'") : ''}', '${x.poszter || ''}')">
+                    <img src="${poszterUrl}" width="90" style="border-radius:8px; height:135px; object-fit:cover;">
+                    <div style="font-size:10px; font-weight:bold; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${x.cim || 'Ismeretlen'}</div>
+                    <div style="font-size:9px; color:#666;">${x.ido}</div>
+                </div>`;
+        });
+    }
+
+    function lejatszas(tipus, id, cim, poszter) {
+        utolsoTipus = tipus; 
+        utolsoId = id; 
+        utolsoCim = cim; 
+        utolsoPoszter = poszter;
+
+        elozmenyMentese(tipus, id, cim, poszter);
+        let url = (tipus == 'movie') ? `${baseUrl}movie/${id}` : `${baseUrl}tv/${id}/${document.getElementById('ev').value}/${document.getElementById('resz').value}`;
+        document.getElementById('sorozatVezerlo').style.display = (tipus == 'movie') ? 'none' : 'block';
+        document.getElementById('lejatszo').src = url;
+        document.getElementById('videoSzekcio').style.display = 'block';
+    }
+
+    async function kereses() {
+        const q = document.getElementById('keresoInput').value;
+        if(!q) return;
+        const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${q}&language=hu-HU`);
+        const d = await res.json();
+        const t = document.getElementById('tartalom');
+        t.innerHTML = `<div style="padding:10px; font-weight:bold;">Találatok: ${q}</div><div id="tal" style="display:flex; overflow-x:auto; gap:10px; padding:10px;"></div>`;
+        
+        d.results.forEach(x => {
+            if(x.poster_path) {
+                const cim = x.title || x.name || '';
+                document.getElementById('tal').innerHTML += `
+                    <div onclick="lejatszas('${x.media_type}', ${x.id}, '${cim.replace(/'/g, "\\'")}', '${x.poster_path}')" style="min-width:100px; cursor:pointer; text-align:center;">
+                        <img src="https://image.tmdb.org/t/p/w200${x.poster_path}" width="90" style="border-radius:8px; height:135px; object-fit:cover;">
+                        <div style="font-size:10px; font-weight:bold; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cim}</div>
+                    </div>`;
+            }
+        });
+    }
+
+    async function feltolt(btn, oid, tipus = 'movie') {
+        document.querySelectorAll('.studio-btn').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        const t = document.getElementById('tartalom');
+        t.innerHTML = "Betöltés...";
+        const res = await fetch(`https://api.themoviedb.org/3/genre/${tipus}/list?api_key=${apiKey}&language=hu-HU`);
+        const data = await res.json();
+        t.innerHTML = "";
+        for (const m of data.genres) {
+            const container = document.createElement('div');
+            container.id = 'cont_' + m.id;
+            container.style.display = 'none';
+            container.innerHTML = `<div style="font-weight:bold; padding-left:10px; margin-top:10px;">${m.name}</div><div id="m${m.id}" style="display:flex; overflow-x:auto; padding:10px; gap:10px;"></div>`;
+            t.appendChild(container);
+            await betoltMufaj(m.id, tipus, 'm' + m.id, net[oid], container);
+        }
+    }
+
+    async function betoltMufaj(genreId, tipus, targetId, networkId, container) {
+        let url = `https://api.themoviedb.org/3/discover/${tipus}?api_key=${apiKey}&with_genres=${genreId}&language=hu-HU` + (networkId ? `&with_networks=${networkId}` : '');
+        try {
+            const d = await (await fetch(url)).json();
+            const target = document.getElementById(targetId);
+            if(d.results && d.results.length > 0) {
+                d.results.forEach(x => {
+                    if(x.poster_path) {
+                        const cim = x.title || x.name || '';
+                        target.innerHTML += `
+                            <div onclick="lejatszas('${tipus}', ${x.id}, '${cim.replace(/'/g, "\\'")}', '${x.poster_path}')" style="min-width:100px; cursor:pointer; text-align:center;">
+                                <img src="https://image.tmdb.org/t/p/w200${x.poster_path}" width="90" style="border-radius:8px; height:135px; object-fit:cover;">
+                                <div style="font-size:10px; font-weight:bold; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cim}</div>
+                            </div>`;
+                    }
+                });
+                container.style.display = 'block';
+            }
+        } catch(e) {}
     }
     
-    try:
-        req = urllib.request.Request(url, headers=headers, method="GET")
-        with urllib.request.urlopen(req) as response:
-            if response.status == 200:
-                print("\n[VORTEX SUCCESS] ✅ A hitelesítés SIKERES! A kulcs és a felhasználónév teljesen jó.")
-                data = json.loads(response.read().decode('utf-8'))
-                print(f"    - Repó HTML URL: {data.get('html_url')}")
-                print(f"    - Alapértelmezett ág: {data.get('default_branch')}")
-                return True
-    except urllib.error.HTTPError as e:
-        print(f"\n[VORTEX ERROR] ❌ HTTP Hiba történt: {e.code} - {e.reason}")
-        if e.code == 401:
-            print("    -> OK: Hibás token vagy a token nem engedélyezett (Bad credentials).")
-        elif e.code == 404:
-            print("    -> OK: A felhasználónév vagy a repository név nem létezik, vagy a tokennek nincs 'repo' joga hozzá.")
-        else:
-            print(f"    -> Részletek: {e.read().decode('utf-8')}")
-        return False
-    except urllib.error.URLError as e:
-        print(f"\n[VORTEX ERROR] ❌ Hálózati hiba: {e.reason}")
-        return False
-    except Exception as e:
-        print(f"\n[VORTEX ERROR] ❌ Ismeretlen hiba: {str(e)}")
-        return False
-
-# --- TESZT FUTTATÁSA ---
-# Ide írd be a saját adataidat teszteléshez:
-TEST_USERNAME = "df495564-blip"
-TEST_TOKEN = "ITT_ADD_MEG_A_TOKENEDET" 
-TEST_REPO = "itt_add_meg_a_repo_nevet"
-
-if __name__ == "__main__":
-    print("--- VORTEX GITHUB AUTH TESTER v1.0 ---")
-    if "ITT_" in TEST_TOKEN:
-        print("[!] Kérlek, írd be a szkriptbe a saját tokenedet és a repó nevének helyét a teszteléshez!")
-    else:
-        test_github_credentials(TEST_USERNAME, TEST_TOKEN, TEST_REPO)
-</script></body></html>
+    feltolt(null, 'movie');
+</script>
+</body>
+</html>
