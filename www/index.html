@@ -1,140 +1,43 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Luna VRM + Lip-Sync Teszt</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #dceeff 0%, #f4f8ff 100%);
-      color: #1b2232;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-    }
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-    }
-    .panel {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 12px;
-      box-shadow: 0 8px 28px rgba(20, 35, 70, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 48vh;
-      overflow-y: auto;
-    }
-    .top-bar {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-start;
-      pointer-events: none;
-    }
-    .top-row {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge {
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 4px 14px rgba(20, 35, 70, 0.1);
-      max-width: 100%;
-      word-break: break-word;
-    }
-    .badge.error {
-      border-radius: 12px;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    button, label.btn {
-      appearance: none;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #2563eb;
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    button.secondary, label.btn.secondary {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    input[type="file"] {
-      display: none;
-    }
-    input[type="text"] {
-      flex: 1;
-      min-width: 170px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      background: #fff;
-    }
-    .log-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 8px 10px;
-      border-radius: 10px;
-      max-height: 84px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-  </style>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
-        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.3/lib/three-vrm.module.min.js"
-      }
-    }
-  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Script-to-APK Stúdió</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+        .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+        h1 { font-size: 20px; margin: 0 0 6px 0; color: #38bdf8; text-align: center; }
+        .sub { font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 14px; }
+        label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+        input, textarea {
+            width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
+            border-radius: 8px; padding: 10px; font-size: 14px; margin-bottom: 10px;
+        }
+        textarea { min-height: 180px; font-family: monospace; font-size: 12px; }
+        .row { display: flex; gap: 8px; }
+        .row > div { flex: 1; }
+        button {
+            width: 100%; padding: 13px; border: none; border-radius: 8px;
+            font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 4px;
+        }
+        .btn-primary { background: #0284c7; color: white; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-secondary { background: #334155; color: #e2e8f0; }
+        .status {
+            margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 13px;
+            background: #0f172a; border-left: 4px solid #38bdf8; display: none; line-height: 1.5;
+        }
+        a.dl-link {
+            display: inline-block; margin-top: 8px; padding: 10px 14px; background: #16a34a;
+            color: white; text-decoration: none; border-radius: 6px; font-weight: bold;
+        }
+        iframe { width: 100%; height: 320px; border: 2px solid #475569; border-radius: 8px; background: white; margin-top: 10px; display: none; }
+    </style>
 
 <meta name="theme-color" content="#ffffff">
-<meta name="vortex-config" content='{"buildFormat":"apk","display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
+<meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
 <style>
   :root { --vortex-accent: #3b82f6; --vortex-bg: #ffffff; }
   
@@ -170,7 +73,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>00</span></div>
+  <div id="vx-splash-logo"><span>2</span></div>
   
   
   
@@ -181,304 +84,172 @@
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
 </script>
-  <div id="canvas-container"></div>
 
-  <div class="top-bar">
-    <div class="top-row">
-      <div class="badge" id="status-badge">Modulok betöltése...</div>
-      <div class="badge">1 ujj: forgatás · 2 ujj: zoom</div>
-    </div>
-    <div class="badge error" id="error-badge" style="display: none;"></div>
-  </div>
+    <h1>⚡ Script-to-APK Stúdió</h1>
+    <div class="sub">HTML / JS / CSS → Valódi Android APK generátor</div>
 
-  <div class="panel">
-    <div class="row">
-      <label class="btn" for="vrm-input">VRM fájl kiválasztása</label>
-      <input id="vrm-input" type="file" accept=".vrm,*/*" />
-      <button class="secondary" id="reset-cam-btn">Kamera alap</button>
-    </div>
-
-    <div class="row" id="expr-buttons">
-      <button class="secondary" data-expr="happy">Mosoly</button>
-      <button class="secondary" data-expr="surprised">Meglepett</button>
-      <button class="secondary" data-expr="sad">Szomorú</button>
-      <button class="secondary" data-expr="relaxed">Nyugodt</button>
-      <button class="secondary" data-expr="neutral">Semleges</button>
+    <!-- GitHub Beállítások -->
+    <div class="card">
+        <label>GitHub Felhasználónév</label>
+        <input type="text" id="ghUser" placeholder="pl. kovacsjanos">
+        <div class="row">
+            <div>
+                <label>Repó neve</label>
+                <input type="text" id="ghRepo" value="apk-gyar">
+            </div>
+            <div>
+                <label>GitHub Token</label>
+                <input type="password" id="ghToken" placeholder="ghp_...">
+            </div>
+        </div>
+        <button class="btn-secondary" onclick="mentBeallitas()">Beállítások mentése</button>
     </div>
 
-    <div class="row">
-      <input id="speak-text" type="text" value="Szia! Én vagyok Luna. Hogy telt a napod?" placeholder="Írj be egy mondatot, amit Luna kimond..." />
-      <button id="speak-btn" disabled>Beszéd teszt</button>
-      <button class="secondary" id="stop-btn" disabled>Állj</button>
+    <!-- Alkalmazás adatok és Script -->
+    <div class="card">
+        <div class="row">
+            <div>
+                <label>Alkalmazás neve</label>
+                <input type="text" id="appName" value="Gépjármű Napló">
+            </div>
+            <div>
+                <label>Csomag ID</label>
+                <input type="text" id="pkgId" value="hu.gepjarmu.naplo">
+            </div>
+        </div>
+
+        <label>Fájl betöltése vagy kód beillesztése (HTML / JS)</label>
+        <input type="file" id="fileInput" accept=".html,.htm,.txt,.js" onchange="fajlBetolt(event)">
+        <textarea id="codeInput" placeholder="Illeszd be ide a teljes HTML/JS kódot (<!DOCTYPE html>...)"></textarea>
+
+        <button class="btn-secondary" onclick="elonezet()">👁️ Élő előnézet telefonon</button>
+        <iframe id="previewFrame"></iframe>
+
+        <button class="btn-success" style="margin-top: 12px;" onclick="inditApkBuild()">🚀 APK GENERÁLÁSA</button>
+        <div id="statusBox" class="status"></div>
     </div>
 
-    <div class="log-box" id="log-box">Napló inicializálása...</div>
-  </div>
+<script>
+    // Mentett GitHub adatok betöltése
+    document.getElementById('ghUser').value = localStorage.getItem('ghUser') || '';
+    document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'apk-gyar';
+    document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
 
-  <script type="module">
-    const statusBadge = document.getElementById('status-badge');
-    const errorBadge = document.getElementById('error-badge');
-    const logBox = document.getElementById('log-box');
-    const vrmInput = document.getElementById('vrm-input');
-    const speakInput = document.getElementById('speak-text');
-    const speakBtn = document.getElementById('speak-btn');
-    const stopBtn = document.getElementById('stop-btn');
-    const resetCamBtn = document.getElementById('reset-cam-btn');
-
-    function writeLog(msg) {
-      const time = new Date().toLocaleTimeString('hu-HU');
-      logBox.textContent += `\n[${time}] ${msg}`;
-      logBox.scrollTop = logBox.scrollHeight;
+    function mentBeallitas() {
+        localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
+        localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
+        localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
+        mutatStatus("✅ GitHub beállítások elmentve a telefonra!");
     }
 
-    function showError(prefix, err) {
-      const detail = err?.message || err?.reason?.message || String(err || 'Ismeretlen hiba');
-      statusBadge.textContent = 'Hiba történt';
-      errorBadge.style.display = 'block';
-      errorBadge.textContent = `${prefix}: ${detail}`;
-      writeLog(`HIBA (${prefix}): ${detail}`);
+    function fajlBetolt(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => { document.getElementById('codeInput').value = ev.target.result; };
+        reader.readAsText(file);
     }
 
-    function clearError() {
-      errorBadge.style.display = 'none';
-      errorBadge.textContent = '';
+    function elonezet() {
+        const frame = document.getElementById('previewFrame');
+        frame.style.display = 'block';
+        frame.srcdoc = document.getElementById('codeInput').value;
     }
 
-    window.addEventListener('error', (e) => {
-      showError('Ablak/Modul hiba', e.error || e.message);
-    });
-
-    window.addEventListener('unhandledrejection', (e) => {
-      showError('Aszinkron hiba', e.reason);
-    });
-
-    let THREE, OrbitControls, GLTFLoader, VRMLoaderPlugin, VRMUtils;
-
-    try {
-      writeLog('Three.js és @pixiv/three-vrm modulok importálása...');
-      const threeMod = await import('three');
-      const orbitMod = await import('three/addons/controls/OrbitControls.js');
-      const gltfMod = await import('three/addons/loaders/GLTFLoader.js');
-      const vrmMod = await import('@pixiv/three-vrm');
-
-      THREE = threeMod;
-      OrbitControls = orbitMod.OrbitControls;
-      GLTFLoader = gltfMod.GLTFLoader;
-      VRMLoaderPlugin = vrmMod.VRMLoaderPlugin;
-      VRMUtils = vrmMod.VRMUtils;
-
-      statusBadge.textContent = 'Kész – válassz VRM fájlt';
-      writeLog('Modulok sikeresen betöltve.');
-    } catch (err) {
-      showError('Modulbetöltési hiba (CDN/importmap)', err);
+    function mutatStatus(html) {
+        const box = document.getElementById('statusBox');
+        box.style.display = 'block';
+        box.innerHTML = html;
     }
 
-    const container = document.getElementById('canvas-container');
-    const scene = THREE ? new THREE.Scene() : null;
-    const camera = THREE ? new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100) : null;
-    const renderer = THREE ? new THREE.WebGLRenderer({ antialias: true, alpha: true }) : null;
-    let controls = null;
-
-    function resetCamera() {
-      if (!camera || !controls) return;
-      camera.position.set(0, 1.35, 1.8);
-      controls.target.set(0, 1.15, 0);
-      controls.update();
+    // UTF-8 szöveg biztonságos Base64 kódolása (ékezetekhez is)
+    function toBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
     }
 
-    if (THREE && renderer && scene && camera) {
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      container.appendChild(renderer.domElement);
+    async function inditApkBuild() {
+        const user = document.getElementById('ghUser').value.trim();
+        const repo = document.getElementById('ghRepo').value.trim();
+        const token = document.getElementById('ghToken').value.trim();
+        const appName = document.getElementById('appName').value.trim() || 'Sajat App';
+        const pkgId = document.getElementById('pkgId').value.trim() || 'hu.sajat.app';
+        let code = document.getElementById('codeInput').value.trim();
 
-      controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      resetCamera();
+        if (!user || !repo || !token) {
+            mutatStatus("❌ Előbb töltsd ki a GitHub felhasználónevet, repót és tokent!");
+            return;
+        }
+        if (!code) {
+            mutatStatus("❌ Illessz be HTML vagy JS kódot!");
+            return;
+        }
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
-      dirLight.position.set(1.5, 3, 2);
-      scene.add(dirLight);
+        // Ha csak nyers JS-t másoltál be HTML keret nélkül, becsomagoljuk
+        if (!code.toLowerCase().includes('<html')) {
+            code = `<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${appName}</title></head><body><script>\n${code}\n<\/script></body></html>`;
+        }
 
-      const ambLight = new THREE.AmbientLight(0xffffff, 1.1);
-      scene.add(ambLight);
-    }
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+        };
 
-    const loader = GLTFLoader ? new GLTFLoader() : null;
-    if (loader && VRMLoaderPlugin) {
-      loader.register((parser) => new VRMLoaderPlugin(parser));
-    }
+        try {
+            mutatStatus("⏳ 1/3: Script feltöltése a GitHubra (www/index.html)...");
 
-    let currentVrm = null;
-    let isSpeaking = false;
-    let mouthPhase = 0;
-
-    function setExpression(name) {
-      if (!currentVrm?.expressionManager) return;
-      const mgr = currentVrm.expressionManager;
-      ['happy', 'angry', 'sad', 'surprised', 'relaxed', 'neutral'].forEach((k) => {
-        mgr.setValue(k, 0);
-      });
-      if (name !== 'neutral') {
-        mgr.setValue(name, 0.85);
-      }
-      mgr.update();
-    }
-
-    document.querySelectorAll('#expr-buttons button').forEach((btn) => {
-      btn.addEventListener('click', () => setExpression(btn.dataset.expr));
-    });
-
-    resetCamBtn.addEventListener('click', resetCamera);
-
-    vrmInput.addEventListener('change', async (e) => {
-      clearError();
-      const file = e.target.files?.[0];
-      if (!file) {
-        writeLog('Nem lett fájl kiválasztva.');
-        return;
-      }
-
-      if (!loader) {
-        showError('Betöltő hiányzik', 'A GLTFLoader/VRM modul nem töltődött be.');
-        return;
-      }
-
-      statusBadge.textContent = 'Modell betöltése...';
-      writeLog(`Fájl kiválasztva: ${file.name} (${file.size} bájt, típus: ${file.type || 'ismeretlen'})`);
-
-      try {
-        const arrayBuffer = await file.arrayBuffer();
-        writeLog(`ArrayBuffer kész (${arrayBuffer.byteLength} bájt), VRM elemzés indul...`);
-
-        loader.parse(
-          arrayBuffer,
-          '',
-          (gltf) => {
-            try {
-              const vrm = gltf.userData.vrm;
-              if (!vrm) {
-                showError('Formátumhiba', 'A fájl beolvasható volt, de nem tartalmaz érvényes VRM adatot.');
-                return;
-              }
-
-              if (currentVrm) {
-                scene.remove(currentVrm.scene);
-                VRMUtils.deepDispose(currentVrm.scene);
-              }
-
-              VRMUtils.removeUnnecessaryVertices(gltf.scene);
-
-              if (vrm.meta?.metaVersion === '0') {
-                VRMUtils.rotateVRM0(vrm);
-              }
-
-              currentVrm = vrm;
-              scene.add(vrm.scene);
-              setExpression('happy');
-              speakBtn.disabled = !('speechSynthesis' in window);
-              statusBadge.textContent = `Betöltve: ${file.name}`;
-              writeLog('VRM karakter sikeresen megjelenítve a jelenetben!');
-            } catch (innerErr) {
-              showError('Feldolgozási hiba', innerErr);
+            // Megnézzük, létezik-e már a www/index.html, hogy megkapjuk a SHA-ját
+            let sha = null;
+            const checkRes = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, { headers });
+            if (checkRes.ok) {
+                const checkData = await checkRes.json();
+                sha = checkData.sha;
             }
-          },
-          (err) => {
-            showError('GLTFLoader.parse hiba', err);
-          }
-        );
-      } catch (err) {
-        showError('Fájlolvasási hiba', err);
-      }
-    });
 
-    function stopSpeaking() {
-      isSpeaking = false;
-      speakBtn.disabled = !currentVrm;
-      stopBtn.disabled = true;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (currentVrm?.expressionManager) {
-        currentVrm.expressionManager.setValue('aa', 0);
-        currentVrm.expressionManager.setValue('oh', 0);
-        currentVrm.expressionManager.update();
-      }
-    }
+            // www/index.html feltöltése / frissítése
+            const putBody = {
+                message: `App frissites: ${appName}`,
+                content: toBase64(code)
+            };
+            if (sha) putBody.sha = sha;
 
-    speakBtn.addEventListener('click', () => {
-      const text = speakInput.value.trim();
-      if (!text || !('speechSynthesis' in window) || !currentVrm) return;
+            const uploadRes = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(putBody)
+            });
 
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices();
-      const huVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('hu'));
-      if (huVoice) utter.voice = huVoice;
-      utter.lang = huVoice?.lang || 'hu-HU';
-      utter.rate = 1.02;
-      utter.pitch = 1.15;
+            if (!uploadRes.ok) {
+                const err = await uploadRes.json();
+                throw new Error(err.message || "Hiba a fájl feltöltésekor.");
+            }
 
-      utter.onstart = () => {
-        isSpeaking = true;
-        speakBtn.disabled = true;
-        stopBtn.disabled = false;
-      };
-      utter.onend = stopSpeaking;
-      utter.onerror = (ev) => {
-        showError('Beszédszintézis hiba', ev?.error || 'Hanghiba');
-        stopSpeaking();
-      };
+            mutatStatus("⚙️ 2/3: Android APK fordítás indítása a szerveren...");
 
-      window.speechSynthesis.speak(utter);
-    });
+            // Workflow indítása
+            const dispatchRes = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/workflows/build-apk.yml/dispatches`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    ref: 'main',
+                    inputs: { app_name: appName, package_id: pkgId }
+                })
+            });
 
-    stopBtn.addEventListener('click', stopSpeaking);
+            if (!dispatchRes.ok) {
+                throw new Error("Nem sikerült elindítani a fordítást (ellenőrizd a 'workflow' jogosultságot és hogy 'main'-e az ág neve).");
+            }
 
-    window.addEventListener('resize', () => {
-      if (!camera || !renderer) return;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+            const actionsUrl = `https://github.com/${user}/${repo}/actions`;
+            mutatStatus(`✅ <strong>3/3: Az APK gyártása elindult!</strong><br>
+                Kb. 2–3 perc alatt elkészül a felhőben.<br>
+                Nyisd meg a lenti linket, kattints a legfelső <em>Build Android APK</em> sorra, és legalul az <strong>Artifacts</strong> résznél töltsd le a kész <code>.apk</code>-t:<br>
+                <a class="dl-link" href="${actionsUrl}" target="_blank">📥 GitHub Actions megnyitása</a>`);
 
-    const clock = THREE ? new THREE.Clock() : null;
-    let blinkTimer = 0;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!renderer || !scene || !camera || !clock) return;
-
-      const delta = clock.getDelta();
-      if (controls) controls.update();
-
-      if (currentVrm?.expressionManager) {
-        const mgr = currentVrm.expressionManager;
-
-        blinkTimer += delta;
-        if (blinkTimer > 3.5) {
-          const blinkVal = Math.max(0, 1 - Math.abs((blinkTimer - 3.5) / 0.12 - 1));
-          mgr.setValue('blink', blinkVal);
-          if (blinkTimer > 3.74) blinkTimer = 0;
+        } catch (err) {
+            mutatStatus("❌ Hiba történt: " + err.message);
         }
-
-        if (isSpeaking) {
-          mouthPhase += delta * 18;
-          const open = Math.max(0, Math.sin(mouthPhase)) * 0.75;
-          mgr.setValue('aa', open);
-          mgr.setValue('oh', Math.max(0, Math.cos(mouthPhase * 0.7)) * 0.25);
-        } else {
-          mgr.setValue('aa', 0);
-          mgr.setValue('oh', 0);
-        }
-
-        currentVrm.update(delta);
-      }
-
-      renderer.render(scene, camera);
     }
-
-    animate();
-  </script>
+</script>
 </body>
 </html>
