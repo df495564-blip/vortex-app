@@ -49,10 +49,10 @@
     </style>
 
 <meta name="theme-color" content="#ffffff">
-<meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
+<meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#ffff00","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"66","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":true,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":true,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
 <style>
   :root { --vortex-accent: #3b82f6; --vortex-bg: #ffffff; }
-  
+  ::-webkit-scrollbar{display:none;} body{-ms-overflow-style:none;scrollbar-width:none;}
   
   #vx-splash {
     position:fixed; inset:0; z-index:999999; background:#ffffff;
@@ -60,10 +60,10 @@
     transition: opacity 0.35s ease;
   }
   #vx-splash-logo {
-    width:96px; height:96px;
-    border-radius:24px; background:#0284c7;
+    width:66px; height:66px;
+    border-radius:24px; background:#ea580c;
     color:#fff; display:flex; align-items:center; justify-content:center;
-    font-size:36px; font-weight:800; overflow:hidden;
+    font-size:25px; font-weight:800; overflow:hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.15);
   }
   #vx-toolbar {
@@ -85,7 +85,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>17</span></div>
+  <div id="vx-splash-logo"><span>🌀</span></div>
   
   
   
@@ -96,6 +96,15 @@
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
 </script>
+<div id="vx-toolbar">
+  <span>☰ 18</span>
+  <div>
+    <button onclick="history.back()">◀</button>
+    <button onclick="location.reload()">↻</button>
+    <button onclick="window.scrollTo(0,0)">⌂</button>
+    <button onclick="if(navigator.share)navigator.share({title:document.title,url:location.href})">↗</button>
+  </div>
+</div>
 
 <header>
     <div style="font-weight:900; color:var(--main-red); cursor:pointer; margin-bottom:10px;" onclick="location.reload()">PHOENIX MOZI</div>
@@ -152,7 +161,7 @@
     </div>
     
     <div id="lejatszoKontener">
-        <iframe id="lejatszo" allow="fullscreen; autoplay" allowfullscreen></iframe>
+        <iframe id="lejatszo" sandbox="allow-scripts allow-same-origin allow-presentation" allow="fullscreen; autoplay" allowfullscreen></iframe>
         <div id="statuszUzenet"></div>
     </div>
 
