@@ -14,7 +14,7 @@ on:
         required: false
         default: "com.vortexapp.app"
       build_format:
-        description: "Formatum (apk vagy aab)"
+        description: "Formatum"
         required: false
         default: "apk"
 
@@ -35,19 +35,31 @@ jobs:
       - name: Android SDK beallitasa
         uses: android-actions/setup-android@v3
 
-      - name: WebView Android projekt letrehozasa es APK epites
+      - name: SDK licencek elfogadasa
         run: |
-          APP_NAME="${{ github.event.inputs.app_name || 'Vortex App' }}"
-          PKG_ID="${{ github.event.inputs.package_id || 'com.vortexapp.app' }}"
-          PKG_SAFE=$(echo "$PKG_ID" | tr -cd 'a-z0-9._' | grep -E '\.' || echo "com.vortexapp.app")
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT/licenses"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+
+      - name: Android projekt osszeallitasa es APK forditas
+        run: |
+          RAW_NAME="${{ github.event.inputs.app_name || 'Vortex App' }}"
+          APP_NAME=$(echo "$RAW_NAME" | tr -d '"<>&')
+          RAW_PKG="${{ github.event.inputs.package_id || 'com.vortexapp.app' }}"
+          PKG_SAFE=$(echo "$RAW_PKG" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9._')
+          if [[ "$PKG_SAFE" != *.* ]]; then
+            PKG_SAFE="com.vortexapp.app"
+          fi
 
           mkdir -p android/app/src/main/java/com/vortex/app
           mkdir -p android/app/src/main/res/layout
           mkdir -p android/app/src/main/res/values
           mkdir -p android/app/src/main/assets
 
-          if [ -d "www" ]; then
+          if [ -f "www/index.html" ]; then
             cp -r www/* android/app/src/main/assets/
+          else
+            echo "<h1>Hianyzik a www/index.html</h1>" > android/app/src/main/assets/index.html
           fi
 
           cat << 'EOF' > android/settings.gradle
@@ -90,10 +102,8 @@ jobs:
             }
 
             buildTypes {
-              release {
-                minifyEnabled false
-              }
               debug {
+                debuggable true
               }
             }
           }
@@ -118,21 +128,35 @@ jobs:
 
           import android.app.Activity;
           import android.os.Bundle;
+          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
 
           public class MainActivity extends Activity {
+            private WebView webView;
+
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               setContentView(R.layout.activity_main);
-              WebView webView = findViewById(R.id.webview);
+              webView = findViewById(R.id.webview);
               WebSettings settings = webView.getSettings();
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
+              settings.setAllowFileAccess(true);
               webView.setWebViewClient(new WebViewClient());
+              webView.setWebChromeClient(new WebChromeClient());
               webView.loadUrl("file:///android_asset/index.html");
+            }
+
+            @Override
+            public void onBackPressed() {
+              if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+              } else {
+                super.onBackPressed();
+              }
             }
           }
           EOF
@@ -160,8 +184,9 @@ jobs:
           gradle wrapper --gradle-version 8.7
           ./gradlew assembleDebug
 
-      - name: APK feltoltese Artifactkent
+      - name: Kesz APK feltoltese
         uses: actions/upload-artifact@v4
         with:
           name: vortex-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
