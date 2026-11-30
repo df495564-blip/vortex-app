@@ -3,23 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PHOENIX MOZI - MASTER V4.1.18BÉTA</title>
+    <title>PHOENIX MOZI - MASTER V4.0.9 BÉTA</title>
     <style>
         :root { --main-red: #e50914; --bg-blue: #E3F2FD; --gold: #FFD700; }
         body { background-color: var(--bg-blue); font-family: sans-serif; margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
         header { background: #fff; padding: 10px; border-bottom: 3px solid #BBDEFB; position: sticky; top: 0; z-index: 100; text-align: center; }
-        .kereso-sor { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; align-items: center; }
-        .studio-nav { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; padding-bottom: 5px; }
-        .studio-btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 11px; font-weight: bold; transition: background 0.3s; }
-        .studio-btn.active { background-color: var(--gold); border-color: #DAA520; }
+        
+        .kereso-sor { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; }
+        
+        /* Logó gombok stílusa */
+        .studio-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding-bottom: 10px; }
+        .logo-btn { 
+            width: 80px; height: 40px; border-radius: 6px; border: 2px solid #ccc; 
+            cursor: pointer; background-size: contain; background-repeat: no-repeat; 
+            background-position: center; background-color: white; transition: transform 0.2s;
+        }
+        .logo-btn:hover { transform: scale(1.05); border-color: var(--gold); }
+        .logo-btn.active { border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
         #tartalom { flex: 1; padding: 10px; }
         footer { background: #fff; padding: 15px; text-align: center; font-size: 10px; color: #666; border-top: 1px solid #ccc; margin-top: 20px; }
+        
         #videoSzekcio { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; }
         #lejatszo { width:100%; height:60%; border:none; }
         .lejatszo-valto { padding: 8px; background: #333; color: white; margin: 2px; cursor: pointer; border: none; border-radius: 4px; font-size: 12px;}
         .vezerlo { color: white; text-align: center; padding: 10px; }
         .vezerlo input { width: 50px; padding: 5px; }
-        #micBtn { cursor: pointer; border-radius: 50%; padding: 5px 10px; border: 1px solid #ccc; background: #fff; font-size: 16px; }
     </style>
 
 <meta name="theme-color" content="#ffffff">
@@ -76,26 +85,19 @@
     <div class="kereso-sor">
         <input type="text" id="keresoInput" placeholder="Keresés...">
         <button onclick="kereses()">🔍 OK</button>
-        <button id="micBtn" onclick="startVoiceSearch()" title="Hang alapú keresés">🎤</button>
     </div>
     <div class="studio-nav">
-        <button class="studio-btn" onclick="feltolt(this, 'movie')">FILMEK</button>
-        <button class="studio-btn" onclick="feltolt(this, 'tv')">SOROZATOK</button>
-        <button class="studio-btn" onclick="feltolt(this, 'netflix', 'tv')">NETFLIX</button>
-        <button class="studio-btn" onclick="feltolt(this, 'disney', 'tv')">DISNEY+</button>
-        <button class="studio-btn" onclick="feltolt(this, 'skyshowtime', 'movie')">SKYSHO</button>
-        <button class="studio-btn" onclick="feltolt(this, 'max', 'tv')">HBO MAX</button>
-        <button class="studio-btn" onclick="feltolt(this, 'prime', 'tv')">PRIME VIDEO</button>
-        <button class="studio-btn" onclick="feltolt(this, 'apple', 'tv')">APPLE TV+</button>
-        <button class="studio-btn" onclick="feltolt(this, 'paramount', 'tv')">PARAMOUNT+</button>
-        <button class="studio-btn" onclick="megjelenitElozmenyek()">ELŐZMÉNYEK</button>
+        <button class="logo-btn" style="background-image: url('12298.png');" onclick="feltolt(this, 'netflix', 'tv')"></button>
+        <button class="logo-btn" style="background-image: url('12297.jpg');" onclick="feltolt(this, 'disney', 'tv')"></button>
+        <button class="logo-btn" style="background-image: url('12300.png');" onclick="feltolt(this, 'skyshowtime', 'movie')"></button>
+        <button class="logo-btn" style="background-image: url('12299.png');" onclick="feltolt(this, 'max', 'tv')"></button>
     </div>
 </header>
 
 <div id="tartalom"></div>
 
 <footer>
-    <div>PHOENIX MOZI © 2026. Minden jog fenntartva. verzio:4.1.18( béta) </div>
+    <div>PHOENIX MOZI © 2026. Verzió: 4.0.9 BÉTA</div>
 </footer>
 
 <div id="videoSzekcio">
@@ -114,70 +116,15 @@
 
 <script>
     const apiKey = 'e51122b12f3367589e72ca612adb695c';
-    const net = {
-        netflix: 213, 
-        disney: 2739, 
-        skyshowtime: 113400, 
-        max: 1899,
-        prime: 1024,
-        apple: 2552,
-        paramount: 4330
-    };
+    const net = {netflix:213, disney:2739, skyshowtime:113400, max:1899};
     let baseUrl = 'https://vidsrc.to/embed/';
     let utolsoTipus = 'movie';
     let utolsoId = '';
 
-    // Hangfelismerő inicializálása
-    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-    recognition.lang = 'hu-HU';
-
-    function startVoiceSearch() {
-        const micBtn = document.getElementById('micBtn');
-        micBtn.style.backgroundColor = 'red';
-        micBtn.innerText = '🔴';
-        recognition.start();
-    }
-
-    recognition.onresult = function(event) {
-        const transcript = event.results[0][0].transcript;
-        document.getElementById('keresoInput').value = transcript;
-        resetMic();
-        kereses();
-    };
-
-    recognition.onend = function() { resetMic(); };
-    recognition.onerror = function() { resetMic(); alert("Hangfelismerési hiba."); };
-
-    function resetMic() {
-        const micBtn = document.getElementById('micBtn');
-        micBtn.style.backgroundColor = '#fff';
-        micBtn.innerText = '🎤';
-    }
-
     function valtsLejatszo(url) { baseUrl = url; lejatszas(utolsoTipus, utolsoId); }
-
-    function elozmenyMentese(tipus, id) {
-        let elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
-        const ujElem = { tipus, id, ido: new Date().toLocaleDateString() };
-        elozmenyek = elozmenyek.filter(item => item.id !== id);
-        elozmenyek.unshift(ujElem);
-        if(elozmenyek.length > 20) elozmenyek.pop();
-        localStorage.setItem('phoenix_elozmenyek', JSON.stringify(elozmenyek));
-    }
-
-    function megjelenitElozmenyek() {
-        const elozmenyek = JSON.parse(localStorage.getItem('phoenix_elozmenyek') || '[]');
-        const t = document.getElementById('tartalom');
-        t.innerHTML = `<div style="padding:20px;"><h2>Előzmények</h2><button class="studio-btn" onclick="feltolt(null, 'movie')">Vissza a főoldalra</button><ul id="elozmenyLista"></ul></div>`;
-        const lista = document.getElementById('elozmenyLista');
-        elozmenyek.forEach(x => {
-            lista.innerHTML += `<li style="padding:5px;">${x.ido} - ${x.tipus.toUpperCase()} (ID: ${x.id}) <button onclick="lejatszas('${x.tipus}', ${x.id})">Újranézés</button></li>`;
-        });
-    }
 
     function lejatszas(tipus, id) {
         utolsoTipus = tipus; utolsoId = id;
-        elozmenyMentese(tipus, id);
         let url = (tipus == 'movie') ? `${baseUrl}movie/${id}` : `${baseUrl}tv/${id}/${document.getElementById('ev').value}/${document.getElementById('resz').value}`;
         document.getElementById('sorozatVezerlo').style.display = (tipus == 'movie') ? 'none' : 'block';
         document.getElementById('lejatszo').src = url;
@@ -197,7 +144,7 @@
     }
 
     async function feltolt(btn, oid, tipus = 'movie') {
-        document.querySelectorAll('.studio-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.logo-btn').forEach(b => b.classList.remove('active'));
         if(btn) btn.classList.add('active');
         const t = document.getElementById('tartalom');
         t.innerHTML = "Betöltés...";
@@ -215,7 +162,7 @@
     }
 
     async function betoltMufaj(genreId, tipus, targetId, networkId, container) {
-        let url = `https://api.themoviedb.org/3/discover/${tipus}?api_key=${apiKey}&with_genres=${genreId}&language=hu-HU` + (networkId ? `&with_networks=${networkId}` : '');
+        let url = `https://api.world-data.org/3/discover/${tipus}?api_key=${apiKey}&with_genres=${genreId}&language=hu-HU` + (networkId ? `&with_networks=${networkId}` : '');
         try {
             const d = await (await fetch(url)).json();
             const target = document.getElementById(targetId);
@@ -227,8 +174,6 @@
             }
         } catch(e) {}
     }
-    
-    feltolt(null, 'movie');
 </script>
 </body>
 </html>
