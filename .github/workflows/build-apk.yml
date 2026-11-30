@@ -1,8 +1,6 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ "main", "master" ]
   workflow_dispatch:
     inputs:
       app_name:
@@ -36,6 +34,7 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: SDK licencek elfogadasa
+        id: licenses
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -46,7 +45,9 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
 
       - name: Android projekt osszeallitasa es APK forditas
+        id: build_apk
         run: |
+          set -e
           RAW_NAME="${{ github.event.inputs.app_name || 'Vortex App' }}"
           APP_NAME=$(echo "$RAW_NAME" | tr -d '"<>&')
           RAW_PKG="${{ github.event.inputs.package_id || 'com.vortexapp.app' }}"
@@ -177,7 +178,7 @@ jobs:
                   android:exported="true">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.action.LAUNCHER" />
+                  <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
               </activity>
             </application>
@@ -189,10 +190,33 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Kesz APK feltoltese
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vortex-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Hibaosszesito kiirasa a Summary oldalra
+        if: failure()
+        run: |
+          {
+            echo "## Build hibaosszesito"
+            echo "- Licenclepes allapota: ${{ steps.licenses.outcome }}"
+            echo "- APK epites allapota: ${{ steps.build_apk.outcome }}"
+            if [ -f "www/index.html" ]; then
+              echo "- www/index.html: megvan"
+            else
+              echo "- www/index.html: HIANYZIK"
+            fi
+            if [ -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
+              echo "- app-debug.apk: elkeszult"
+            else
+              echo "- app-debug.apk: NEM keszult el"
+            fi
+            echo ""
+            echo "Nyisd meg a **build** job naplojat a legelso piros sorert."
+          } >> "$GITHUB_STEP_SUMMARY"
+
 
 
 
