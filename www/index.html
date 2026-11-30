@@ -23,7 +23,7 @@
       left: 12px;
       right: 12px;
       bottom: 12px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(10px);
       border-radius: 16px;
       padding: 12px;
@@ -31,7 +31,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 48vh;
+      max-height: 46vh;
       overflow-y: auto;
     }
     .top-bar {
@@ -40,34 +40,19 @@
       left: 12px;
       right: 12px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-start;
-      pointer-events: none;
-    }
-    .top-row {
-      width: 100%;
-      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      pointer-events: none;
     }
     .badge {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.9);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       box-shadow: 0 4px 14px rgba(20, 35, 70, 0.1);
-      max-width: 100%;
-      word-break: break-word;
-    }
-    .badge.error {
-      border-radius: 12px;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
     }
     .row {
       display: flex;
@@ -109,17 +94,10 @@
       font-size: 14px;
       background: #fff;
     }
-    .log-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 8px 10px;
-      border-radius: 10px;
-      max-height: 84px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+    .hint {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.35;
     }
   </style>
 
@@ -184,17 +162,14 @@
   <div id="canvas-container"></div>
 
   <div class="top-bar">
-    <div class="top-row">
-      <div class="badge" id="status-badge">Modulok betöltése...</div>
-      <div class="badge">1 ujj: forgatás · 2 ujj: zoom</div>
-    </div>
-    <div class="badge error" id="error-badge" style="display: none;"></div>
+    <div class="badge" id="status-badge">Várakozás a .vrm fájlra</div>
+    <div class="badge">1 ujj: forgatás · 2 ujj: zoom</div>
   </div>
 
   <div class="panel">
     <div class="row">
       <label class="btn" for="vrm-input">VRM fájl kiválasztása</label>
-      <input id="vrm-input" type="file" accept=".vrm,*/*" />
+      <input id="vrm-input" type="file" accept=".vrm" />
       <button class="secondary" id="reset-cam-btn">Kamera alap</button>
     </div>
 
@@ -212,108 +187,61 @@
       <button class="secondary" id="stop-btn" disabled>Állj</button>
     </div>
 
-    <div class="log-box" id="log-box">Napló inicializálása...</div>
+    <div class="hint">
+      Megjegyzés: A böngésző beépített hangszintézise (SpeechSynthesis) a telefonon elérhető magyar/rendszerhangot használja, a szájmozgás pedig szimulált beszédütemmel + arckifejezéssel követi a felolvasást.
+    </div>
   </div>
 
   <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+    const container = document.getElementById('canvas-container');
     const statusBadge = document.getElementById('status-badge');
-    const errorBadge = document.getElementById('error-badge');
-    const logBox = document.getElementById('log-box');
     const vrmInput = document.getElementById('vrm-input');
     const speakInput = document.getElementById('speak-text');
     const speakBtn = document.getElementById('speak-btn');
     const stopBtn = document.getElementById('stop-btn');
     const resetCamBtn = document.getElementById('reset-cam-btn');
 
-    function writeLog(msg) {
-      const time = new Date().toLocaleTimeString('hu-HU');
-      logBox.textContent += `\n[${time}] ${msg}`;
-      logBox.scrollTop = logBox.scrollHeight;
-    }
+    const scene = new THREE.Scene();
 
-    function showError(prefix, err) {
-      const detail = err?.message || err?.reason?.message || String(err || 'Ismeretlen hiba');
-      statusBadge.textContent = 'Hiba történt';
-      errorBadge.style.display = 'block';
-      errorBadge.textContent = `${prefix}: ${detail}`;
-      writeLog(`HIBA (${prefix}): ${detail}`);
-    }
-
-    function clearError() {
-      errorBadge.style.display = 'none';
-      errorBadge.textContent = '';
-    }
-
-    window.addEventListener('error', (e) => {
-      showError('Ablak/Modul hiba', e.error || e.message);
-    });
-
-    window.addEventListener('unhandledrejection', (e) => {
-      showError('Aszinkron hiba', e.reason);
-    });
-
-    let THREE, OrbitControls, GLTFLoader, VRMLoaderPlugin, VRMUtils;
-
-    try {
-      writeLog('Three.js és @pixiv/three-vrm modulok importálása...');
-      const threeMod = await import('three');
-      const orbitMod = await import('three/addons/controls/OrbitControls.js');
-      const gltfMod = await import('three/addons/loaders/GLTFLoader.js');
-      const vrmMod = await import('@pixiv/three-vrm');
-
-      THREE = threeMod;
-      OrbitControls = orbitMod.OrbitControls;
-      GLTFLoader = gltfMod.GLTFLoader;
-      VRMLoaderPlugin = vrmMod.VRMLoaderPlugin;
-      VRMUtils = vrmMod.VRMUtils;
-
-      statusBadge.textContent = 'Kész – válassz VRM fájlt';
-      writeLog('Modulok sikeresen betöltve.');
-    } catch (err) {
-      showError('Modulbetöltési hiba (CDN/importmap)', err);
-    }
-
-    const container = document.getElementById('canvas-container');
-    const scene = THREE ? new THREE.Scene() : null;
-    const camera = THREE ? new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100) : null;
-    const renderer = THREE ? new THREE.WebGLRenderer({ antialias: true, alpha: true }) : null;
-    let controls = null;
-
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
     function resetCamera() {
-      if (!camera || !controls) return;
       camera.position.set(0, 1.35, 1.8);
       controls.target.set(0, 1.15, 0);
       controls.update();
     }
 
-    if (THREE && renderer && scene && camera) {
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      container.appendChild(renderer.domElement);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
 
-      controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      resetCamera();
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    resetCamera();
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
-      dirLight.position.set(1.5, 3, 2);
-      scene.add(dirLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    dirLight.position.set(1.5, 3, 2);
+    scene.add(dirLight);
 
-      const ambLight = new THREE.AmbientLight(0xffffff, 1.1);
-      scene.add(ambLight);
-    }
+    const ambLight = new THREE.AmbientLight(0xffffff, 1.1);
+    scene.add(ambLight);
 
-    const loader = GLTFLoader ? new GLTFLoader() : null;
-    if (loader && VRMLoaderPlugin) {
-      loader.register((parser) => new VRMLoaderPlugin(parser));
-    }
+    const loader = new GLTFLoader();
+    loader.register((parser) => new VRMLoaderPlugin(parser));
 
     let currentVrm = null;
+    let activeEmotion = 'neutral';
     let isSpeaking = false;
     let mouthPhase = 0;
 
     function setExpression(name) {
+      activeEmotion = name;
       if (!currentVrm?.expressionManager) return;
       const mgr = currentVrm.expressionManager;
       ['happy', 'angry', 'sad', 'surprised', 'relaxed', 'neutral'].forEach((k) => {
@@ -332,64 +260,46 @@
     resetCamBtn.addEventListener('click', resetCamera);
 
     vrmInput.addEventListener('change', async (e) => {
-      clearError();
       const file = e.target.files?.[0];
-      if (!file) {
-        writeLog('Nem lett fájl kiválasztva.');
-        return;
-      }
-
-      if (!loader) {
-        showError('Betöltő hiányzik', 'A GLTFLoader/VRM modul nem töltődött be.');
-        return;
-      }
+      if (!file) return;
 
       statusBadge.textContent = 'Modell betöltése...';
-      writeLog(`Fájl kiválasztva: ${file.name} (${file.size} bájt, típus: ${file.type || 'ismeretlen'})`);
+      const arrayBuffer = await file.arrayBuffer();
 
-      try {
-        const arrayBuffer = await file.arrayBuffer();
-        writeLog(`ArrayBuffer kész (${arrayBuffer.byteLength} bájt), VRM elemzés indul...`);
-
-        loader.parse(
-          arrayBuffer,
-          '',
-          (gltf) => {
-            try {
-              const vrm = gltf.userData.vrm;
-              if (!vrm) {
-                showError('Formátumhiba', 'A fájl beolvasható volt, de nem tartalmaz érvényes VRM adatot.');
-                return;
-              }
-
-              if (currentVrm) {
-                scene.remove(currentVrm.scene);
-                VRMUtils.deepDispose(currentVrm.scene);
-              }
-
-              VRMUtils.removeUnnecessaryVertices(gltf.scene);
-
-              if (vrm.meta?.metaVersion === '0') {
-                VRMUtils.rotateVRM0(vrm);
-              }
-
-              currentVrm = vrm;
-              scene.add(vrm.scene);
-              setExpression('happy');
-              speakBtn.disabled = !('speechSynthesis' in window);
-              statusBadge.textContent = `Betöltve: ${file.name}`;
-              writeLog('VRM karakter sikeresen megjelenítve a jelenetben!');
-            } catch (innerErr) {
-              showError('Feldolgozási hiba', innerErr);
-            }
-          },
-          (err) => {
-            showError('GLTFLoader.parse hiba', err);
+      loader.parse(
+        arrayBuffer,
+        '',
+        (gltf) => {
+          const vrm = gltf.userData.vrm;
+          if (!vrm) {
+            statusBadge.textContent = 'Nem érvényes VRM fájl';
+            return;
           }
-        );
-      } catch (err) {
-        showError('Fájlolvasási hiba', err);
-      }
+
+          if (currentVrm) {
+            scene.remove(currentVrm.scene);
+            VRMUtils.deepDispose(currentVrm.scene);
+          }
+
+          VRMUtils.removeUnnecessaryVertices(gltf.scene);
+          VRMUtils.combineSkeletons(gltf.scene);
+
+          // VRM 0.x modellek gyakran háttal fordulnak a kamerának alapból
+          if (vrm.meta?.metaVersion === '0') {
+            VRMUtils.rotateVRM0(vrm);
+          }
+
+          currentVrm = vrm;
+          scene.add(vrm.scene);
+          setExpression('happy');
+          speakBtn.disabled = !('speechSynthesis' in window);
+          statusBadge.textContent = `Betöltve: ${file.name}`;
+        },
+        (err) => {
+          console.error(err);
+          statusBadge.textContent = 'Hiba a betöltésnél';
+        }
+      );
     });
 
     function stopSpeaking() {
@@ -425,10 +335,7 @@
         stopBtn.disabled = false;
       };
       utter.onend = stopSpeaking;
-      utter.onerror = (ev) => {
-        showError('Beszédszintézis hiba', ev?.error || 'Hanghiba');
-        stopSpeaking();
-      };
+      utter.onerror = stopSpeaking;
 
       window.speechSynthesis.speak(utter);
     });
@@ -436,25 +343,23 @@
     stopBtn.addEventListener('click', stopSpeaking);
 
     window.addEventListener('resize', () => {
-      if (!camera || !renderer) return;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    const clock = THREE ? new THREE.Clock() : null;
+    const clock = new THREE.Clock();
     let blinkTimer = 0;
 
     function animate() {
       requestAnimationFrame(animate);
-      if (!renderer || !scene || !camera || !clock) return;
-
       const delta = clock.getDelta();
-      if (controls) controls.update();
+      controls.update();
 
       if (currentVrm?.expressionManager) {
         const mgr = currentVrm.expressionManager;
 
+        // Természetes pislogás kb. 3-4 másodpercenként
         blinkTimer += delta;
         if (blinkTimer > 3.5) {
           const blinkVal = Math.max(0, 1 - Math.abs((blinkTimer - 3.5) / 0.12 - 1));
@@ -462,6 +367,7 @@
           if (blinkTimer > 3.74) blinkTimer = 0;
         }
 
+        // Szájmozgás beszéd közben
         if (isSpeaking) {
           mouthPhase += delta * 18;
           const open = Math.max(0, Math.sin(mouthPhase)) * 0.75;
