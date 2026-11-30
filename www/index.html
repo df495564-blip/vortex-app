@@ -1,29 +1,137 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gépjármű Napló v40</title>
-    <style>
-        body { font-family: sans-serif; background-color: #f0f2f5; padding: 10px; margin: 0; }
-        .container { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
-        h2 { text-align: center; font-size: 18px; color: #333; }
-        .status-bar { text-align: center; font-size: 12px; color: #666; margin-bottom: 15px; }
-        input { width: 100%; padding: 15px; margin-bottom: 10px; border: 2px solid #007bff; border-radius: 8px; font-size: 18px; box-sizing: border-box; text-transform: uppercase; }
-        .edit-form input { text-transform: none; font-size: 15px; padding: 11px; border-color: #6c757d; }
-        .panel { background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #007bff; display: none; }
-        .uj-panel { background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #ffc107; display: none; }
-        .edit-form { background: #f8f9fa; padding: 12px; border-radius: 8px; margin-top: 10px; border: 1px solid #ced4da; display: none; }
-        button { width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 5px; }
-        .add-btn { background-color: #17a2b8; }
-        .edit-btn { background-color: #6c757d; }
-        .save-btn { background-color: #28a745; margin-top: 15px; }
-        .clear-btn { background-color: #dc3545; margin-top: 5px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
-        th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
-        .delete-btn { color: red; font-weight: bold; cursor: pointer; text-align: center; }
-        .badge { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #d4edda; color: #155724; margin-left: 6px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luna VRM + Lip-Sync Teszt (Debug)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #dceeff 0%, #f4f8ff 100%);
+      color: #1b2232;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+    }
+    .panel {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 8px 28px rgba(20, 35, 70, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+    .top-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(20, 35, 70, 0.1);
+      max-width: 100%;
+      word-break: break-word;
+    }
+    .badge.error {
+      border-radius: 12px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, label.btn {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.secondary, label.btn.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 170px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+    .log-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      max-height: 84px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.3/lib/three-vrm.module.min.js"
+      }
+    }
+  </script>
 
 <meta name="theme-color" content="#ffffff">
 <meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
@@ -73,211 +181,305 @@
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
 </script>
-<div class="container">
-    <h2>Gépjármű Napló v40</h2>
-    <div class="status-bar" id="autoSzamlalo">Betöltés...</div>
-    
-    <input type="text" id="rszInput" placeholder="ÍRD IDE A RENDSZÁMOT..." oninput="kereses()">
-    
-    <div id="eredmeny" class="panel">
-        <strong>Rsz:</strong> <span id="talaltRsz"></span><span id="forrasJelzo" class="badge" style="display:none;">MÓDOSÍTOTT</span><br>
-        <strong>Cég:</strong> <span id="cegNev"></span><br>
-        <strong>Név:</strong> <span id="soforNev"></span><br>
-        <button onclick="hozzaadAListahoz()" class="add-btn">HOZZÁADÁS A LISTÁHOZ</button>
-        <button onclick="mutatSzerkeszto()" class="edit-btn">CÉG / NÉV ÁTÍRÁSA</button>
+  <div id="canvas-container"></div>
 
-        <div id="szerkesztoForm" class="edit-form">
-            <strong>Adatok átírása (<span id="szerkRsz"></span>):</strong><br><br>
-            <input type="text" id="szerkCeg" placeholder="Új cég neve...">
-            <input type="text" id="szerkSofor" placeholder="Új sofőr neve...">
-            <button onclick="mentSzerkesztett()" style="background: #28a745;">MÓDOSÍTÁS MENTÉSE</button>
-            <button onclick="bezarSzerkeszto()" style="background: #adb5bd; color: #000;">MÉGSE</button>
-        </div>
+  <div class="top-bar">
+    <div class="top-row">
+      <div class="badge" id="status-badge">Modulok betöltése...</div>
+      <div class="badge">1 ujj: forgatás · 2 ujj: zoom</div>
+    </div>
+    <div class="badge error" id="error-badge" style="display: none;"></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <label class="btn" for="vrm-input">VRM fájl kiválasztása</label>
+      <input id="vrm-input" type="file" accept=".vrm,*/*" />
+      <button class="secondary" id="reset-cam-btn">Kamera alap</button>
     </div>
 
-    <div id="nincsAListaban" style="display:none; text-align: center;">
-        <p style="color: red;">Ismeretlen rendszám!</p>
-        <button onclick="mutatUjPanelt()" style="background: #ffc107; color: black;">+ ÚJ ADATOK ÉS MENTÉS</button>
+    <div class="row" id="expr-buttons">
+      <button class="secondary" data-expr="happy">Mosoly</button>
+      <button class="secondary" data-expr="surprised">Meglepett</button>
+      <button class="secondary" data-expr="sad">Szomorú</button>
+      <button class="secondary" data-expr="relaxed">Nyugodt</button>
+      <button class="secondary" data-expr="neutral">Semleges</button>
     </div>
 
-    <div id="ujAdatForm" class="uj-panel">
-        <input type="text" id="ujCeg" placeholder="Cég neve...">
-        <input type="text" id="ujSofor" placeholder="Sofőr neve...">
-        <button onclick="kezitMent()" style="background: #28a745;">MENTÉS</button>
-        <button onclick="alaphelyzet()" style="background: #6c757d;">MÉGSE</button>
+    <div class="row">
+      <input id="speak-text" type="text" value="Szia! Én vagyok Luna. Hogy telt a napod?" placeholder="Írj be egy mondatot, amit Luna kimond..." />
+      <button id="speak-btn" disabled>Beszéd teszt</button>
+      <button class="secondary" id="stop-btn" disabled>Állj</button>
     </div>
 
-    <table id="naploTable">
-        <thead><tr><th>Idő</th><th>Rsz</th><th>Cég</th><th>Név</th><th>X</th></tr></thead>
-        <tbody id="listaTest"></tbody>
-    </table>
-    
-    <button class="save-btn" onclick="exportCSV()">MAI LISTA MENTÉSE (CSV)</button>
-    <button class="clear-btn" onclick="listaTorles()">LISTA TÖRLÉSE (ÚJ NAP)</button>
-</div>
+    <div class="log-box" id="log-box">Napló inicializálása...</div>
+  </div>
 
-<script>
-    const alapAutok = {
-        "AIDD381": {ceg: "KVCS Kft.", nev: "Bozó Ábel"}, "AOFT987": {ceg: "BZST Kft.", nev: "Varga Krisztián"}, "GUD745": {ceg: "Letond Kft.", nev: "Horváth Miklós"}, "IGA736": {ceg: "KVCS Kft.", nev: "Bakos János"}, "IIR381": {ceg: "Juhász teher Kft.", nev: "Gonda Lajos"}, "JUH296": {ceg: "KVCS Kft.", nev: "Hugyecz Zoltán"}, "KEC664": {ceg: "Juhász teher Kft.", nev: "Borsos Ádám"}, "KHX139": {ceg: "Őrmester", nev: "Bódi Mihály"}, "KIB415": {ceg: "Solo Invest", nev: "Iván Attila"}, "KKS014": {ceg: "ERBI Kft.", nev: "Szikora Kálmán"}, "LYJ741": {ceg: "Juhász teher Kft.", nev: "Sárközi Dániel"}, "MXA177": {ceg: "KVCS Kft.", nev: "Szokolai Ferenc"}, "NDY810": {ceg: "KVCS Kft.", nev: "Sebestyén László"}, "NME724": {ceg: "Juhász teher Kft.", nev: "Domján Ákos"}, "NWB666": {ceg: "Őrmester", nev: "Maria Mircea"}, "RVJ778": {ceg: "Letond Kft.", nev: "Horváth Miklós"}, "RWT400": {ceg: "RWT Kft.", nev: "Nyári Sándor"}, "SDC899": {ceg: "KVCS Kft.", nev: "Berkes Andor"}, "SDW558": {ceg: "i-Geonetic Kft.", nev: "Lovász Botond"}, "SED461": {ceg: "KVCS Kft.", nev: "Nagy Balázs"}, "SUJ486": {ceg: "Letond Kft.", nev: "Németh Péter"}, "SZB882": {ceg: "Őrmester", nev: "Kovács József"}, "TAY672": {ceg: "KVCS Kft.", nev: "Kocsis László"}, "ALPC499": {ceg: "Letond Kft.", nev: "Iván Norbert"}, "HUC834": {ceg: "KVCS Kft.", nev: "Bakos János"}, "HRV124": {ceg: "KVCS Kft.", nev: "Bakos János"}, "MEB438": {ceg: "KVCS Kft.", nev: "Kondor Béla"}, "IZV106": {ceg: "Ground Up", nev: "Garanyi Attila"}, "SCK314": {ceg: "Uhrinwest", nev: "Varga József"}, "PDZ238": {ceg: "Zala Elektro", nev: "Bartok Norman"}, "WF468": {ceg: "Zala Elektro", nev: "Stupa Milán"}, "MCH492": {ceg: "Morátusz", nev: "Bodor Áron Coster"}, "LIN845": {ceg: "Hamut Daru", nev: "Krenier Patrik"}, "NSD275": {ceg: "Morátusz", nev: "Kürti Dávid"}, "AAFN416": {ceg: "Morátusz", nev: "Kocsis Ervin"}, "NXN761": {ceg: "KVCS Kft.", nev: "Iván Attila"}, "AOPW921": {ceg: "KVCS Kft.", nev: "Berkes Andor"}, "RZC472": {ceg: "Letond", nev: "Barth Zsolt"}, "SNV675": {ceg: "Morátusz", nev: "Czeglényi Zoltán"}, "HFN931": {ceg: "Morátusz", nev: "Miklós Ernő"}, "MEB535": {ceg: "KVCS Kft.", nev: "Kondor Béla"}, "AAGR897": {ceg: "Morátusz", nev: "Siket Róbert"}, "ADQV301": {ceg: "Ground Up", nev: "Szikora Sándor"}, "MAB895": {ceg: "KVCS Kft.", nev: "Bakos János"}, "MTU016": {ceg: "Ground Up", nev: "Szasz Ferenc"}, "AVG665": {ceg: "BTH", nev: "Garanyi Attila"}, "MEB418": {ceg: "KVCS Kft.", nev: "Kondor Béla"}, "AEDL136": {ceg: "KVCS Kft.", nev: "Básti Bence"}, "RVN090": {ceg: "Letond", nev: "Jánosik György"}, "LVG469": {ceg: "Zala Elektro", nev: "Bartok Norman"}, "KYN800": {ceg: "Morátusz", nev: "Andor Sándor"}, "KLH535": {ceg: "KVCS Kft.", nev: "Kocsis Máté"}, "N24553": {ceg: "Koloer Invest", nev: "Kocsis Ervin"}, "TCU840": {ceg: "Potil Kft.", nev: "Galambos Krisztián"}, "AIJS490": {ceg: "Ground Up", nev: "Sohor Dániel"}, "AFHR770": {ceg: "Koloer Invest", nev: "Takács István"}, "NFA467": {ceg: "Dug Kft.", nev: "Petrik Miklós"}, "LDJ606": {ceg: "Zala Elektro", nev: "Nosz Lopizsolt"}, "AOFF495": {ceg: "Montensione", nev: "Papp László"}, "AOAU301": {ceg: "Ground Up", nev: "Juhász István"}, "IZV610": {ceg: "Letond Kft.", nev: "Berki Sándor"}, "MCZ755": {ceg: "Profile", nev: "Gálhidos Krisztián"}, "IAG021": {ceg: "Zala Elektro", nev: "Vastag Hunor"}, "AOMI384": {ceg: "Ground Up", nev: "Juhász István"}, "NTA467": {ceg: "KVCS Kft.", nev: "Doják Tamás"}, "KIN800": {ceg: "Morátusz Kft.", nev: "Andrási Sándor"}, "MKS285": {ceg: "Zala Elektronik", nev: "Farkas Richárd"}, "AAMJ463": {ceg: "Voltőr Kft.", nev: "Oláh Richárd"}, "PGL137": {ceg: "Phanka Kft.", nev: "Horváth Tamás"}, "AOFY498": {ceg: "Montensione", nev: "Pop László"}, "SNV475": {ceg: "Morátusz", nev: "Czeglényi Zoltán"}, "LZY715": {ceg: "Zala Elektro", nev: "Polonkai Zsolt"}, "ADGH207": {ceg: "Letond", nev: "Mező Zoltán"}, "PCY469": {ceg: "Polonkai Kft.", nev: "Rondai Krisztián"}, "MMV738": {ceg: "Zala Elektro", nev: "Nagy Miklós"}, "AEEG187": {ceg: "SB-Dynamic", nev: "Arany Attila"}, "LSZ609": {ceg: "Zala Elektro", nev: "Polonkai Zsolt"}, "AICV632": {ceg: "Eskon", nev: "Oláh István"}, "PTT521": {ceg: "Kolos", nev: "Eke Róbert"}, "PBW515": {ceg: "Morátusz", nev: "Kürti Dávid"}, "AOGA217": {ceg: "Letond", nev: "Mező Zoltán"}, "MEB434": {ceg: "KVCS Kft.", nev: "Kondor Béla"}, "AIBG671": {ceg: "Morátusz", nev: "Tamási István"}
-    };
+  <script type="module">
+    const statusBadge = document.getElementById('status-badge');
+    const errorBadge = document.getElementById('error-badge');
+    const logBox = document.getElementById('log-box');
+    const vrmInput = document.getElementById('vrm-input');
+    const speakInput = document.getElementById('speak-text');
+    const speakBtn = document.getElementById('speak-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const resetCamBtn = document.getElementById('reset-cam-btn');
 
-    let tanultAutok = JSON.parse(localStorage.getItem('tanultAutok')) || {};
-    let napiLista = JSON.parse(localStorage.getItem('napiLista')) || [];
-    let aktRsz = "";
-
-    function getAutoAdat(rsz) {
-        return tanultAutok[rsz] || alapAutok[rsz] || null;
+    function writeLog(msg) {
+      const time = new Date().toLocaleTimeString('hu-HU');
+      logBox.textContent += `\n[${time}] ${msg}`;
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
-    function frissitSzamlalo() {
-        let osszesRsz = new Set([...Object.keys(alapAutok), ...Object.keys(tanultAutok)]);
-        document.getElementById("autoSzamlalo").innerText = "Összesen " + osszesRsz.size + " autót ismerek.";
+    function showError(prefix, err) {
+      const detail = err?.message || err?.reason?.message || String(err || 'Ismeretlen hiba');
+      statusBadge.textContent = 'Hiba történt';
+      errorBadge.style.display = 'block';
+      errorBadge.textContent = `${prefix}: ${detail}`;
+      writeLog(`HIBA (${prefix}): ${detail}`);
     }
 
-    function kereses() {
-        let beirt = document.getElementById("rszInput").value.replace(/[-\s]/g, "").toUpperCase();
-        aktRsz = beirt;
-        bezarSzerkeszto();
-
-        if (beirt.length < 3) { 
-            document.getElementById("eredmeny").style.display = "none";
-            document.getElementById("nincsAListaban").style.display = "none";
-            return; 
-        }
-
-        let talalat = getAutoAdat(beirt);
-        if (talalat) {
-            document.getElementById("talaltRsz").innerText = beirt;
-            document.getElementById("cegNev").innerText = talalat.ceg;
-            document.getElementById("soforNev").innerText = talalat.nev;
-            document.getElementById("forrasJelzo").style.display = tanultAutok[beirt] ? "inline-block" : "none";
-            document.getElementById("eredmeny").style.display = "block";
-            document.getElementById("nincsAListaban").style.display = "none";
-        } else { 
-            document.getElementById("eredmeny").style.display = "none";
-            document.getElementById("nincsAListaban").style.display = "block";
-        }
+    function clearError() {
+      errorBadge.style.display = 'none';
+      errorBadge.textContent = '';
     }
 
-    function mutatSzerkeszto() {
-        let adat = getAutoAdat(aktRsz);
-        if (!adat) return;
-        document.getElementById("szerkRsz").innerText = aktRsz;
-        document.getElementById("szerkCeg").value = adat.ceg;
-        document.getElementById("szerkSofor").value = adat.nev;
-        document.getElementById("szerkesztoForm").style.display = "block";
+    window.addEventListener('error', (e) => {
+      showError('Ablak/Modul hiba', e.error || e.message);
+    });
+
+    window.addEventListener('unhandledrejection', (e) => {
+      showError('Aszinkron hiba', e.reason);
+    });
+
+    let THREE, OrbitControls, GLTFLoader, VRMLoaderPlugin, VRMUtils;
+
+    try {
+      writeLog('Three.js és @pixiv/three-vrm modulok importálása...');
+      const threeMod = await import('three');
+      const orbitMod = await import('three/addons/controls/OrbitControls.js');
+      const gltfMod = await import('three/addons/loaders/GLTFLoader.js');
+      const vrmMod = await import('@pixiv/three-vrm');
+
+      THREE = threeMod;
+      OrbitControls = orbitMod.OrbitControls;
+      GLTFLoader = gltfMod.GLTFLoader;
+      VRMLoaderPlugin = vrmMod.VRMLoaderPlugin;
+      VRMUtils = vrmMod.VRMUtils;
+
+      statusBadge.textContent = 'Kész – válassz VRM fájlt';
+      writeLog('Modulok sikeresen betöltve.');
+    } catch (err) {
+      showError('Modulbetöltési hiba (CDN/importmap)', err);
     }
 
-    function bezarSzerkeszto() {
-        document.getElementById("szerkesztoForm").style.display = "none";
+    const container = document.getElementById('canvas-container');
+    const scene = THREE ? new THREE.Scene() : null;
+    const camera = THREE ? new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100) : null;
+    const renderer = THREE ? new THREE.WebGLRenderer({ antialias: true, alpha: true }) : null;
+    let controls = null;
+
+    function resetCamera() {
+      if (!camera || !controls) return;
+      camera.position.set(0, 1.35, 1.8);
+      controls.target.set(0, 1.15, 0);
+      controls.update();
     }
 
-    function mentSzerkesztett() {
-        let ujC = document.getElementById("szerkCeg").value.trim();
-        let ujN = document.getElementById("szerkSofor").value.trim();
-        if (!ujC || !ujN) {
-            alert("Töltsd ki mindkét mezőt (Cég és Név)!");
-            return;
-        }
+    if (THREE && renderer && scene && camera) {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      container.appendChild(renderer.domElement);
 
-        tanultAutok[aktRsz] = { ceg: ujC, nev: ujN };
-        localStorage.setItem('tanultAutok', JSON.stringify(tanultAutok));
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      resetCamera();
 
-        // Ha a mai listában is szerepel ez a rendszám, ott is frissítjük az adatokat
-        let listaValtozott = false;
-        napiLista = napiLista.map(sor => {
-            if (sor.rsz === aktRsz) {
-                listaValtozott = true;
-                return { ...sor, ceg: ujC, nev: ujN };
+      const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      dirLight.position.set(1.5, 3, 2);
+      scene.add(dirLight);
+
+      const ambLight = new THREE.AmbientLight(0xffffff, 1.1);
+      scene.add(ambLight);
+    }
+
+    const loader = GLTFLoader ? new GLTFLoader() : null;
+    if (loader && VRMLoaderPlugin) {
+      loader.register((parser) => new VRMLoaderPlugin(parser));
+    }
+
+    let currentVrm = null;
+    let isSpeaking = false;
+    let mouthPhase = 0;
+
+    function setExpression(name) {
+      if (!currentVrm?.expressionManager) return;
+      const mgr = currentVrm.expressionManager;
+      ['happy', 'angry', 'sad', 'surprised', 'relaxed', 'neutral'].forEach((k) => {
+        mgr.setValue(k, 0);
+      });
+      if (name !== 'neutral') {
+        mgr.setValue(name, 0.85);
+      }
+      mgr.update();
+    }
+
+    document.querySelectorAll('#expr-buttons button').forEach((btn) => {
+      btn.addEventListener('click', () => setExpression(btn.dataset.expr));
+    });
+
+    resetCamBtn.addEventListener('click', resetCamera);
+
+    vrmInput.addEventListener('change', async (e) => {
+      clearError();
+      const file = e.target.files?.[0];
+      if (!file) {
+        writeLog('Nem lett fájl kiválasztva.');
+        return;
+      }
+
+      if (!loader) {
+        showError('Betöltő hiányzik', 'A GLTFLoader/VRM modul nem töltődött be.');
+        return;
+      }
+
+      statusBadge.textContent = 'Modell betöltése...';
+      writeLog(`Fájl kiválasztva: ${file.name} (${file.size} bájt, típus: ${file.type || 'ismeretlen'})`);
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        writeLog(`ArrayBuffer kész (${arrayBuffer.byteLength} bájt), VRM elemzés indul...`);
+
+        loader.parse(
+          arrayBuffer,
+          '',
+          (gltf) => {
+            try {
+              const vrm = gltf.userData.vrm;
+              if (!vrm) {
+                showError('Formátumhiba', 'A fájl beolvasható volt, de nem tartalmaz érvényes VRM adatot.');
+                return;
+              }
+
+              if (currentVrm) {
+                scene.remove(currentVrm.scene);
+                VRMUtils.deepDispose(currentVrm.scene);
+              }
+
+              VRMUtils.removeUnnecessaryVertices(gltf.scene);
+              VRMUtils.combineSkeletons(gltf.scene);
+
+              if (vrm.meta?.metaVersion === '0') {
+                VRMUtils.rotateVRM0(vrm);
+              }
+
+              currentVrm = vrm;
+              scene.add(vrm.scene);
+              setExpression('happy');
+              speakBtn.disabled = !('speechSynthesis' in window);
+              statusBadge.textContent = `Betöltve: ${file.name}`;
+              writeLog('VRM karakter sikeresen megjelenítve a jelenetben!');
+            } catch (innerErr) {
+              showError('Feldolgozási hiba', innerErr);
             }
-            return sor;
-        });
-        if (listaValtozott) {
-            localStorage.setItem('napiLista', JSON.stringify(napiLista));
-            betoltLista();
+          },
+          (err) => {
+            showError('GLTFLoader.parse hiba', err);
+          }
+        );
+      } catch (err) {
+        showError('Fájlolvasási hiba', err);
+      }
+    });
+
+    function stopSpeaking() {
+      isSpeaking = false;
+      speakBtn.disabled = !currentVrm;
+      stopBtn.disabled = true;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (currentVrm?.expressionManager) {
+        currentVrm.expressionManager.setValue('aa', 0);
+        currentVrm.expressionManager.setValue('oh', 0);
+        currentVrm.expressionManager.update();
+      }
+    }
+
+    speakBtn.addEventListener('click', () => {
+      const text = speakInput.value.trim();
+      if (!text || !('speechSynthesis' in window) || !currentVrm) return;
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const huVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('hu'));
+      if (huVoice) utter.voice = huVoice;
+      utter.lang = huVoice?.lang || 'hu-HU';
+      utter.rate = 1.02;
+      utter.pitch = 1.15;
+
+      utter.onstart = () => {
+        isSpeaking = true;
+        speakBtn.disabled = true;
+        stopBtn.disabled = false;
+      };
+      utter.onend = stopSpeaking;
+      utter.onerror = (ev) => {
+        showError('Beszédszintézis hiba', ev?.error || 'Hanghiba');
+        stopSpeaking();
+      };
+
+      window.speechSynthesis.speak(utter);
+    });
+
+    stopBtn.addEventListener('click', stopSpeaking);
+
+    window.addEventListener('resize', () => {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = THREE ? new THREE.Clock() : null;
+    let blinkTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!renderer || !scene || !camera || !clock) return;
+
+      const delta = clock.getDelta();
+      if (controls) controls.update();
+
+      if (currentVrm?.expressionManager) {
+        const mgr = currentVrm.expressionManager;
+
+        blinkTimer += delta;
+        if (blinkTimer > 3.5) {
+          const blinkVal = Math.max(0, 1 - Math.abs((blinkTimer - 3.5) / 0.12 - 1));
+          mgr.setValue('blink', blinkVal);
+          if (blinkTimer > 3.74) blinkTimer = 0;
         }
 
-        frissitSzamlalo();
-        bezarSzerkeszto();
-        kereses();
-    }
-
-    function hozzaadAListahoz() {
-        let adat = getAutoAdat(aktRsz);
-        if (!adat) return;
-        let most = new Date();
-        napiLista.push({
-            datum: most.toLocaleDateString('hu-HU'),
-            ido: most.toLocaleTimeString('hu-HU', {hour: '2-digit', minute:'2-digit'}),
-            rsz: aktRsz, ceg: adat.ceg, nev: adat.nev
-        });
-        localStorage.setItem('napiLista', JSON.stringify(napiLista));
-        betoltLista();
-        alaphelyzet();
-    }
-
-    function mutatUjPanelt() {
-        document.getElementById("nincsAListaban").style.display = "none";
-        document.getElementById("ujAdatForm").style.display = "block";
-    }
-
-    function kezitMent() {
-        let c = document.getElementById("ujCeg").value.trim();
-        let n = document.getElementById("ujSofor").value.trim();
-        if (c && n) {
-            tanultAutok[aktRsz] = {ceg: c, nev: n};
-            localStorage.setItem('tanultAutok', JSON.stringify(tanultAutok));
-            hozzaadAListahoz();
-            frissitSzamlalo();
+        if (isSpeaking) {
+          mouthPhase += delta * 18;
+          const open = Math.max(0, Math.sin(mouthPhase)) * 0.75;
+          mgr.setValue('aa', open);
+          mgr.setValue('oh', Math.max(0, Math.cos(mouthPhase * 0.7)) * 0.25);
+        } else {
+          mgr.setValue('aa', 0);
+          mgr.setValue('oh', 0);
         }
+
+        currentVrm.update(delta);
+      }
+
+      renderer.render(scene, camera);
     }
 
-    function betoltLista() {
-        const tbody = document.getElementById("listaTest");
-        tbody.innerHTML = "";
-        [...napiLista].reverse().forEach((adat, index) => {
-            let eredetiIndex = napiLista.length - 1 - index;
-            tbody.innerHTML += `<tr><td>${adat.datum} ${adat.ido}</td><td>${adat.rsz}</td><td>${adat.ceg}</td><td>${adat.nev}</td><td class="delete-btn" onclick="sorTorles(${eredetiIndex})">X</td></tr>`;
-        });
-    }
-
-    function sorTorles(index) {
-        napiLista.splice(index, 1);
-        localStorage.setItem('napiLista', JSON.stringify(napiLista));
-        betoltLista();
-    }
-
-    function listaTorles() {
-        if(confirm("Törlöd a listát?")) {
-            napiLista = [];
-            localStorage.removeItem('napiLista');
-            betoltLista();
-        }
-    }
-
-    function alaphelyzet() {
-        document.getElementById("rszInput").value = "";
-        document.getElementById("ujCeg").value = "";
-        document.getElementById("ujSofor").value = "";
-        document.getElementById("eredmeny").style.display = "none";
-        document.getElementById("nincsAListaban").style.display = "none";
-        document.getElementById("ujAdatForm").style.display = "none";
-        bezarSzerkeszto();
-    }
-
-    function exportCSV() {
-        if (napiLista.length === 0) return;
-        let csv = "\uFEFFDátum;Idő;Rsz;Cég;Név\n";
-        napiLista.forEach(s => { csv += `${s.datum};${s.ido};${s.rsz};${s.ceg};${s.nev}\n`; });
-        let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        let link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "naplo_" + new Date().toISOString().split('T')[0] + ".csv";
-        link.click();
-    }
-
-    frissitSzamlalo();
-    betoltLista();
-</script>
+    animate();
+  </script>
 </body>
 </html>
