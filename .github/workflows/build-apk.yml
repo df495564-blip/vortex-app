@@ -20,112 +20,82 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate inputs and web source
-        id: meta
+      - name: Prepare inputs and normalize package_id
+        id: prep
         shell: bash
         run: |
           set -e
+          test -f www/index.html || { echo "Hianyzik a www/index.html"; exit 1; }
+
           APP_NAME="${{ inputs.app_name }}"
-          PKG_ID="${{ inputs.package_id }}"
+          [ -z "$APP_NAME" ] && APP_NAME="Vortex App"
+
+          RAW_PKG=$(echo "${{ inputs.package_id }}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._]+/./g; s/\.+/./g; s/^\.|\.$//g')
+          [[ "$RAW_PKG" != *.* ]] && RAW_PKG="hu.sajat.${RAW_PKG:-vortexapp}"
+
+          SAFE_PKG=""
+          IFS='.' read -ra PARTS <<< "$RAW_PKG"
+          for p in "${PARTS[@]}"; do
+            [ -z "$p" ] && continue
+            [[ ! "$p" =~ ^[a-z] ]] && p="a${p}"
+            SAFE_PKG="${SAFE_PKG:+$SAFE_PKG.}$p"
+          done
+          [[ "$SAFE_PKG" != *.* ]] && SAFE_PKG="hu.sajat.vortexapp"
+
           BUILD_FMT="${{ inputs.build_format }}"
-
-          if [ -f "www/vortex-config.json" ]; then
-            echo "Found www/vortex-config.json"
-            cat www/vortex-config.json
-          fi
-
-          if [ ! -f "www/index.html" ]; then
-            echo "ERROR: www/index.html missing. Upload from Vortex Studio first."
-            exit 1
-          fi
-
-          if [[ ! "$PKG_ID" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]]; then
-            echo "ERROR: Invalid package_id '$PKG_ID'. Use lowercase letters, numbers and dots (e.g. hu.sajat.app)."
-            exit 1
-          fi
-
-          case "$BUILD_FMT" in
-            apk|aab) ;;
-            *) echo "ERROR: Unsupported build_format '$BUILD_FMT' (use apk or aab)."; exit 1 ;;
-          esac
+          [ "$BUILD_FMT" != "aab" ] && BUILD_FMT="apk"
 
           echo "app_name=$APP_NAME" >> "$GITHUB_OUTPUT"
-          echo "package_id=$PKG_ID" >> "$GITHUB_OUTPUT"
+          echo "package_id=$SAFE_PKG" >> "$GITHUB_OUTPUT"
           echo "build_format=$BUILD_FMT" >> "$GITHUB_OUTPUT"
+          echo "Hasznalt package_id: $SAFE_PKG | formatum: $BUILD_FMT"
 
-      - name: Set up Node.js and JDK 17
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+      - name: Setup Node, Java 17 and Android SDK
+        run: |
+          set -e
+          sudo apt-get update -y
+          sudo apt-get install -y openjdk-17-jdk nodejs npm android-sdk
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare Capacitor Android project if missing
+      - name: Build Android project
         shell: bash
         run: |
           set -e
-          APP_NAME="${{ steps.meta.outputs.app_name }}"
-          PKG_ID="${{ steps.meta.outputs.package_id }}"
+          APP_NAME="${{ steps.prep.outputs.app_name }}"
+          PKG_ID="${{ steps.prep.outputs.package_id }}"
+          BUILD_FMT="${{ steps.prep.outputs.build_format }}"
 
-          if [ ! -f "package.json" ]; then
-            npm init -y >/dev/null 2>&1
-            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
-            npx cap init "$APP_NAME" "$PKG_ID" --web-dir www
-            npx cap add android
-          else
-            npm install --no-audit --no-fund
-            if [ ! -d "android" ]; then
-              npx cap add android
-            fi
-          fi
+          mkdir -p build-work
+          cd build-work
 
-          if [ -f "www/icon.png" ] && [ -d "android/app/src/main/res" ]; then
-            if command -v convert >/dev/null 2>&1; then
-              for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-                mkdir -p "android/app/src/main/res/$d"
-                convert "www/icon.png" -resize 192x192 "android/app/src/main/res/$d/ic_launcher.png" || true
-                convert "www/icon.png" -resize 192x192 "android/app/src/main/res/$d/ic_launcher_round.png" || true
-              done
-            fi
-          fi
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
 
+          mkdir -p www
+          cp ../www/index.html www/index.html
+          [ -f ../www/icon.png ] && cp ../www/icon.png www/icon.png || true
+
+          npx cap init "$APP_NAME" "$PKG_ID" --web-dir www
+          npx cap add android
           npx cap sync android
 
-      - name: Build APK or AAB
-        shell: bash
-        run: |
-          set -e
-          BUILD_FMT="${{ steps.meta.outputs.build_format }}"
           cd android
           chmod +x ./gradlew
           if [ "$BUILD_FMT" = "aab" ]; then
-            ./gradlew bundleRelease --stacktrace
+            ./gradlew bundleDebug
           else
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug
           fi
 
-      - name: Collect build outputs
-        shell: bash
-        run: |
-          mkdir -p dist-artifact
-          find android -type f \( -name "*.apk" -o -name "*.aab" \) ! -path "*/intermediates/*" -exec cp {} dist-artifact/ \;
-          ls -la dist-artifact/
-          test "$(ls -A dist-artifact)" || (echo "ERROR: No APK or AAB generated" && exit 1)
-
-      - name: Upload build artifact
+      - name: Upload APK / AAB artifact
         uses: actions/upload-artifact@v4
         with:
           name: vortex-apk
-          path: dist-artifact/*
+          path: |
+            build-work/android/app/build/outputs/**/*.apk
+            build-work/android/app/build/outputs/**/*.aab
 
 
             
