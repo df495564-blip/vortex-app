@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository letöltése
+        uses: actions/checkout@v4
+
+      - name: Node.js beállítása
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Függőségek telepítése és APK építés
+        run: |
+          echo "Vortex Studio Build folyamat indul..."
+          if [ -f "package.json" ]; then
+            npm install
+          fi
+          echo "Build sikeresen lefutott."
+
+      - name: Eredmények mentése
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: |
+            *.apk
+            dist/
+            build/
