@@ -2,351 +2,234 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Mátrix Óra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vortex Studio</title>
     <style>
         :root {
-            --bg: #020904;
-            --card: rgba(5, 22, 11, 0.92);
-            --matrix: #00ff66;
-            --accent: #39ff14;
-            --danger: #ff3b5c;
-            --warn: #facc15;
-            --text: #d8ffe6;
-            --muted: #6fa884;
+            --bg: #f8f5f2;
+            --card: #ffffff;
+            --text: #1c1917;
+            --muted: #78716c;
+            --border: #e7e5e4;
+            --accent: #d94e1f;
+            --green: #15803d;
+            --pill: #f5f5f4;
         }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: var(--bg);
-            color: var(--text);
-            font-family: "Courier New", Courier, monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            overflow-x: hidden;
-            position: relative;
+        body.dark {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #f5f5f4;
+            --muted: #a8a29e;
+            --border: #2e2e2e;
+            --accent: #f97316;
+            --green: #22c55e;
+            --pill: #292524;
         }
-        #matrixCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            opacity: 0.34;
-            pointer-events: none;
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 0 0 85px 0; transition: 0.2s; }
+
+        /* Top Bar */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 14px; background: var(--card); position: sticky; top: 0; z-index: 50;
+            border-bottom: 1px solid var(--border); gap: 8px;
         }
-        .app {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 470px;
-            background: var(--card);
-            border: 1px solid rgba(0, 255, 102, 0.32);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 0 40px rgba(0, 255, 102, 0.14), 0 20px 50px rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
+        .brand-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+        .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+        .pill-btn {
+            background: var(--pill); border: 1px solid var(--border); color: var(--text);
+            padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: 700;
+            cursor: pointer; white-space: nowrap; touch-action: manipulation;
         }
-        .header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            gap: 6px;
-            flex-wrap: wrap;
+        .pill-btn:active { transform: scale(0.96); }
+        .pill-ai { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+        /* Status Strip */
+        .status-strip { display: flex; gap: 8px; padding: 10px 16px 12px 16px; overflow-x: auto; }
+        .chip {
+            background: var(--card); border: 1px solid var(--border); padding: 6px 12px;
+            border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
         }
-        .brand {
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            color: var(--matrix);
-            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+
+        /* Pages */
+        .page { display: none; padding: 0 16px; }
+        .page.active { display: block; }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, #d94e1f 0%, #d94e1f 55%, #198754 55.5%, #198754 100%);
+            color: white; border-radius: 18px; padding: 20px; margin-bottom: 18px;
         }
-        .header-btns {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
+        .hero-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .hero h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+        .hero p { margin: 0 0 16px 0; font-size: 13px; opacity: 0.95; line-height: 1.4; }
+        .quick-btn {
+            background: white; color: #5c1d0c; border: none; padding: 12px 20px;
+            border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%;
+            touch-action: manipulation;
         }
-        .live-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
-            margin-bottom: 14px;
-            border-radius: 12px;
-            background: rgba(0, 255, 102, 0.06);
-            border: 1px solid rgba(0, 255, 102, 0.2);
-            font-size: 12px;
+
+        /* 6-tile Grid */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .tile {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px 8px; text-align: center; cursor: pointer; touch-action: manipulation;
         }
-        .live-time {
-            font-weight: 800;
-            font-size: 15px;
-            color: var(--accent);
-            font-variant-numeric: tabular-nums;
+        .tile:active { transform: scale(0.97); }
+        .tile-icon {
+            width: 42px; height: 42px; border-radius: 12px; margin: 0 auto 8px auto;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
-        .live-date {
-            color: var(--muted);
-            text-align: right;
+        .tile span { font-size: 13px; font-weight: 600; display: block; }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px; margin-bottom: 12px;
         }
-        .mini-toggle {
-            padding: 6px 9px;
-            border-radius: 8px;
-            border: 1px solid rgba(0, 255, 102, 0.35);
-            background: rgba(0, 255, 102, 0.08);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
+        .card h3 { margin: 0 0 4px 0; font-size: 16px; }
+        .card p { margin: 0; font-size: 13px; color: var(--muted); }
+        label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px 0; color: var(--muted); }
+        input[type="text"], input[type="url"], input[type="password"], input[type="file"], textarea, select {
+            width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 14px;
         }
-        .mini-toggle.on {
-            background: rgba(0, 255, 102, 0.22);
-            border-color: var(--matrix);
-            color: var(--accent);
+        input[type="color"] {
+            width: 44px; height: 36px; border: none; background: none; padding: 0; cursor: pointer;
         }
-        .tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            margin-bottom: 18px;
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        textarea { min-height: 150px; font-family: monospace; font-size: 12px; }
+        .btn {
+            width: 100%; padding: 13px; border: none; border-radius: 12px; font-weight: 700;
+            font-size: 15px; cursor: pointer; margin-top: 10px; touch-action: manipulation;
         }
-        .tab-btn {
-            padding: 9px 6px;
-            border: 1px solid rgba(0, 255, 102, 0.22);
-            border-radius: 12px;
-            background: rgba(0, 255, 102, 0.05);
-            color: var(--muted);
-            font-family: inherit;
-            font-weight: 700;
-            font-size: 12px;
-            cursor: pointer;
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-green { background: var(--green); color: white; }
+        .btn-soft { background: var(--pill); color: var(--text); border: 1px solid var(--border); }
+
+        /* Wizard Step Pills */
+        .wizard-steps {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin: 14px 0 10px 0;
+            border-bottom: 1px solid var(--border);
         }
-        .tab-btn.active {
-            background: var(--matrix);
-            color: #021207;
-            border-color: var(--matrix);
-            box-shadow: 0 0 14px rgba(0, 255, 102, 0.45);
+        .step-pill {
+            padding: 8px 12px; border-radius: 20px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 12px; font-weight: 700;
+            white-space: nowrap; cursor: pointer; touch-action: manipulation;
         }
-        .panel { display: none; text-align: center; }
-        .panel.active { display: block; }
-        .big-clock {
-            font-size: clamp(2.4rem, 10.5vw, 3.7rem);
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: var(--accent);
-            text-shadow: 0 0 16px rgba(57, 255, 20, 0.45);
-            font-variant-numeric: tabular-nums;
-            margin: 10px 0 6px;
+        .step-pill.active { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .wizard-pane { display: none; padding-top: 4px; }
+        .wizard-pane.active { display: block; }
+
+        /* Toggle Switch & Check rows */
+        .opt-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 10px 0; border-bottom: 1px solid var(--border);
         }
-        .sub-date {
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 16px;
+        .opt-row:last-child { border-bottom: none; }
+        .opt-title { font-size: 14px; font-weight: 600; }
+        .opt-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .switch {
+            position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0;
         }
-        .controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 14px;
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+            border-radius: 26px; transition: 0.2s;
         }
-        button.action {
-            padding: 11px 16px;
-            border: none;
-            border-radius: 12px;
-            font-family: inherit;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
+        .slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+            background: white; border-radius: 50%; transition: 0.2s;
         }
-        button.start {
-            background: var(--matrix);
-            color: #021207;
-            box-shadow: 0 0 12px rgba(0, 255, 102, 0.35);
+        input:checked + .slider { background: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .perm-row {
+            display: flex; align-items: flex-start; gap: 12px; padding: 10px 0;
+            border-bottom: 1px solid var(--border); cursor: pointer;
         }
-        button.stop {
-            background: var(--danger);
-            color: #fff;
+        .perm-row input[type="checkbox"] {
+            width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0;
         }
-        button.warn-btn {
-            background: var(--warn);
-            color: #1c1400;
+
+        /* App Logo Picker */
+        .logo-box {
+            display: flex; align-items: center; gap: 12px; background: var(--bg);
+            border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 6px;
         }
-        button.secondary {
-            background: rgba(0, 255, 102, 0.12);
-            color: var(--text);
-            border: 1px solid rgba(0, 255, 102, 0.25);
+        .logo-preview {
+            width: 60px; height: 60px; border-radius: 16px; background: #1e2028; color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 21px;
+            overflow: hidden; flex-shrink: 0; border: 1px solid var(--border);
         }
-        .presets {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin: 12px 0;
+        .logo-preview img, .logo-preview svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .preset-logos { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+        .preset-btn {
+            width: 38px; height: 38px; border-radius: 10px; border: 2px solid transparent;
+            font-weight: 800; font-size: 13px; cursor: pointer; color: white;
+            display: flex; align-items: center; justify-content: center;
         }
-        .preset {
-            padding: 7px 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 255, 102, 0.25);
-            background: rgba(0, 255, 102, 0.06);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
+        .preset-btn.selected { border-color: var(--text); transform: scale(1.06); }
+
+        /* My Apps list */
+        .app-item {
+            display: flex; align-items: center; gap: 12px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px;
         }
-        .custom-timer {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            align-items: center;
-            margin-top: 10px;
-            flex-wrap: wrap;
+        .app-avatar {
+            width: 50px; height: 50px; border-radius: 14px; background: #1e2028; color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+            flex-shrink: 0; overflow: hidden;
         }
-        .custom-timer input, .alarm-form input[type="time"], .alarm-form input[type="text"] {
-            padding: 8px 10px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 255, 102, 0.35);
-            background: rgba(0, 0, 0, 0.45);
-            color: var(--accent);
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 700;
+        .app-avatar img, .app-avatar svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .app-info { flex: 1; min-width: 0; }
+        .app-title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app-pkg { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 600; background: var(--pill); }
+        .badge-green { background: #dcfce7; color: #166534; }
+
+        /* Settings rows */
+        .set-row {
+            display: flex; align-items: center; gap: 12px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer;
         }
-        .custom-timer input {
-            width: 74px;
-            text-align: center;
+        .set-icon {
+            width: 40px; height: 40px; border-radius: 12px; background: #fee2e2; color: #b91c1c;
+            display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
         }
-        .alarm-form {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
+        .set-panel { display: none; margin-top: -4px; margin-bottom: 12px; }
+        .set-panel.open { display: block; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+            border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+            padding: 8px 0 12px 0; z-index: 50;
         }
-        .alarm-form input[type="text"] {
-            flex: 1 1 150px;
-            color: var(--text);
-            font-weight: 600;
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 4px 10px; border-radius: 14px;
+            touch-action: manipulation;
         }
-        .alarm-list {
-            max-height: 210px;
-            overflow-y: auto;
-            text-align: left;
-            border-top: 1px solid rgba(0, 255, 102, 0.16);
-            padding-top: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .nav-item.active { color: var(--green); background: #dcfce7; }
+
+        .status-box {
+            margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg);
+            border-left: 4px solid var(--green); font-size: 12px; line-height: 1.5; display: none;
+            white-space: pre-wrap; word-break: break-word; font-family: monospace;
         }
-        .alarm-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: rgba(0, 255, 102, 0.05);
-            border: 1px solid rgba(0, 255, 102, 0.16);
+        .status-box.error {
+            border-left-color: #dc2626; background: #fef2f2; color: #991b1b;
         }
-        .alarm-time {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--accent);
-            font-variant-numeric: tabular-nums;
+        body.dark .status-box.error {
+            background: #2b1215; color: #fecaca;
         }
-        .alarm-label {
-            font-size: 12px;
-            color: var(--muted);
-        }
-        .alarm-actions {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-        .ring-banner {
-            display: none;
-            margin-bottom: 14px;
-            padding: 12px;
-            border-radius: 14px;
-            background: rgba(255, 59, 92, 0.24);
-            border: 1px solid var(--danger);
-            text-align: center;
-        }
-        .ring-banner.active {
-            display: block;
-        }
-        .ring-title {
-            font-weight: 800;
-            color: #ffb3c1;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
-        .ring-sub {
-            font-size: 12px;
-            color: #ffe0e6;
-            margin-bottom: 8px;
-            font-variant-numeric: tabular-nums;
-        }
-        .sound-box {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(0, 255, 102, 0.16);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            align-items: center;
-        }
-        .sound-box label {
-            font-size: 12px;
-            color: var(--muted);
-        }
-        .sound-controls {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-            width: 100%;
-        }
-        select.csengo-valaszto {
-            flex: 1 1 210px;
-            padding: 9px 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 255, 102, 0.35);
-            background: #041309;
-            color: var(--text);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-        }
-        .hint-text {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 4px;
-            text-align: center;
-            line-height: 1.35;
-        }
-        .laps {
-            margin-top: 16px;
-            max-height: 170px;
-            overflow-y: auto;
-            text-align: left;
-            font-size: 13px;
-            border-top: 1px solid rgba(0, 255, 102, 0.16);
-            padding-top: 10px;
-        }
-        .lap-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 4px;
-            border-bottom: 1px solid rgba(0, 255, 102, 0.08);
-            font-variant-numeric: tabular-nums;
+        iframe { width: 100%; height: 340px; border: 1px solid var(--border); border-radius: 12px; background: white; margin-top: 10px; display: none; }
+        .tag-chip {
+            display: inline-flex; align-items: center; gap: 6px; background: var(--pill);
+            padding: 4px 10px; border-radius: 14px; font-size: 12px; margin: 4px 4px 0 0;
         }
     </style>
 
@@ -398,623 +281,1220 @@
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
   }, 1000);
 </script>
-<canvas id="matrixCanvas"></canvas>
 
-<div class="app">
-    <div class="header-row">
-        <div class="brand">MATRIX // CLOCK</div>
-        <div class="header-btns">
-            <button id="wakelockKapcsolo" class="mini-toggle" onclick="valtsWakeLock()">Ébren tartás: KI</button>
-            <button id="matrixKapcsolo" class="mini-toggle on" onclick="valtsMatrixHatter()">Mátrix: BE</button>
+    <div class="topbar">
+        <div class="brand-wrap" onclick="switchTab('home')">
+            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vortex logó">
+                <rect x="4" y="4" width="56" height="56" rx="14" fill="#1e2028"/>
+                <circle cx="32" cy="32" r="18" stroke="#d9384e" stroke-width="4"/>
+                <path d="M18 28H46V36H18Z" fill="#c92a42"/>
+                <path d="M28 18H36V46H28Z" fill="#c92a42"/>
+                <polygon points="36,12 24,33 32,33 27,52 42,29 33,29" fill="#f5b027"/>
+            </svg>
+            <div class="brand">Vortex</div>
+        </div>
+        <div class="top-actions">
+            <button type="button" class="pill-btn" onclick="openBuilder('code')">🛠️ Szerkesztő</button>
+            <button type="button" class="pill-btn" onclick="location.reload()">↻</button>
+            <button type="button" class="pill-btn pill-ai" onclick="switchTab('ai')">✨ Ask AI</button>
         </div>
     </div>
 
-    <div class="live-bar">
-        <div id="felettiIdo" class="live-time">00:00:00</div>
-        <div id="felettiDatum" class="live-date"></div>
+    <div class="status-strip">
+        <div class="chip">🌀 Vortex Engine</div>
+        <div class="chip">🎛️ 7 lépéses Stúdió</div>
+        <div class="chip" id="ghStatusChip">🔌 GitHub: Nincs beállítva</div>
     </div>
 
-    <div id="riadoBanner" class="ring-banner">
-        <div id="riadoSzoveg" class="ring-title">⏰ CSENGÉS AKTÍV!</div>
-        <div id="riadoHatralevo" class="ring-sub">Hátralévő csengési idő: 60 mp</div>
-        <div class="controls" style="margin-top: 6px;">
-            <button id="szundiGomb" class="action warn-btn" onclick="szundiEbreszto()">+5 perc szundi</button>
-            <button class="action stop" onclick="leallitCsengest()">Leállítás</button>
+    <!-- 1. HOME TAB -->
+    <div id="tab-home" class="page active">
+        <div class="hero">
+            <div class="hero-top">
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="4" y="4" width="56" height="56" rx="14" fill="#1e2028" stroke="#ffffff" stroke-width="2"/>
+                    <circle cx="32" cy="32" r="18" stroke="#f5b027" stroke-width="3.5"/>
+                    <path d="M18 28H46V36H18Z" fill="#d9384e"/>
+                    <path d="M28 18H36V46H28Z" fill="#d9384e"/>
+                    <polygon points="36,12 24,33 32,33 27,52 42,29 33,29" fill="#facc15"/>
+                </svg>
+                <h2>Valódi Android appok HTML, CSS & JS kódból</h2>
+            </div>
+            <p>Teljes varázslóval: saját logó, Display színek, Splash képernyő, Menük, WebView és Engedélyek.</p>
+            <button type="button" class="quick-btn" onclick="openBuilder('code')">⚡ Quick Build (Gyors építés)</button>
         </div>
-    </div>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="valtsFul('ora', this)">Óra</button>
-        <button class="tab-btn" onclick="valtsFul('ebreszto', this)">Ébresztő</button>
-        <button class="tab-btn" onclick="valtsFul('stopper', this)">Stopper</button>
-        <button class="tab-btn" onclick="valtsFul('idozito', this)">Időzítő</button>
-    </div>
-
-    <!-- PONTOS ÓRA -->
-    <div id="ora" class="panel active">
-        <div id="pontosIdo" class="big-clock">00:00:00</div>
-        <div id="pontosDatum" class="sub-date"></div>
-    </div>
-
-    <!-- ÉBRESZTŐ -->
-    <div id="ebreszto" class="panel">
-        <div class="alarm-form">
-            <input type="time" id="ebresztoIdoInput" value="07:00" aria-label="Ébresztési idő">
-            <input type="text" id="ebresztoCimkeInput" placeholder="Címke (pl. Ébredés)" maxlength="30" aria-label="Ébresztő címkéje">
-            <button class="action start" onclick="hozzaadEbresztot()">+ Hozzáad</button>
+        <div class="grid">
+            <div class="tile" onclick="openBuilder('website')">
+                <div class="tile-icon" style="background:#dbeafe;color:#1d4ed8;">🌐</div>
+                <span>Website</span>
+            </div>
+            <div class="tile" onclick="openBuilder('zip')">
+                <div class="tile-icon" style="background:#fef3c7;color:#b45309;">🗜️</div>
+                <span>ZIP file</span>
+            </div>
+            <div class="tile" onclick="openBuilder('file')">
+                <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">📄</div>
+                <span>HTML files</span>
+            </div>
+            <div class="tile" onclick="openBuilder('folder')">
+                <div class="tile-icon" style="background:#dcfce7;color:#15803d;">📁</div>
+                <span>Folder</span>
+            </div>
+            <div class="tile" onclick="openBuilder('code')">
+                <div class="tile-icon" style="background:#f3e8ff;color:#7e22ce;">&lt;/&gt;</div>
+                <span>HTML code</span>
+            </div>
+            <div class="tile" onclick="switchTab('templates')">
+                <div class="tile-icon" style="background:#fce7f3;color:#be185d;">❖</div>
+                <span>Templates</span>
+            </div>
         </div>
-        <div id="ebresztoLista" class="alarm-list"></div>
-        <div class="hint-text">Tipp: tartsd nyitva az appot vagy kapcsold be az „Ébren tartás” gombot, és ellenőrizd a média hangerőt.</div>
-    </div>
 
-    <!-- STOPPER -->
-    <div id="stopper" class="panel">
-        <div id="stopperKijelzo" class="big-clock">00:00.0</div>
-        <div class="controls">
-            <button id="stopperStartBtn" class="action start" onclick="stopperInditAllit()">Indítás</button>
-            <button class="action secondary" onclick="korIdo()">Kör</button>
-            <button class="action stop" onclick="stopperNullaz()">Nullázás</button>
-        </div>
-        <div id="korLista" class="laps"></div>
-    </div>
+        <!-- Builder Workspace with 7-step Wizard -->
+        <div class="card" id="builderCard">
+            <h3 id="builderModeTitle">🛠️ AppBuilder Stúdió</h3>
+            <p id="builderModeDesc">Állítsd be az összes lépést, majd nézd meg előnézetben vagy generálj APK-t.</p>
 
-    <!-- VISSZASZÁMLÁLÓ -->
-    <div id="idozito" class="panel">
-        <div id="idozitoKijelzo" class="big-clock">05:00</div>
-        <div class="presets">
-            <button class="preset" onclick="beallitIdozito(1)">1 perc</button>
-            <button class="preset" onclick="beallitIdozito(5)">5 perc</button>
-            <button class="preset" onclick="beallitIdozito(15)">15 perc</button>
-            <button class="preset" onclick="beallitIdozito(25)">25 perc</button>
-        </div>
-        <div class="custom-timer">
-            <input type="number" id="percInput" min="0" max="999" value="5" aria-label="Perc">
-            <span>perc</span>
-            <button class="action secondary" onclick="beallitIdozito(parseInt(document.getElementById('percInput').value || 0, 10))">Beállít</button>
-        </div>
-        <div class="controls">
-            <button id="idozitoStartBtn" class="action start" onclick="idozitoInditAllit()">Indítás</button>
-            <button class="action stop" onclick="idozitoNullaz()">Nullázás</button>
-        </div>
-    </div>
+            <!-- Wizard Step Navigation -->
+            <div class="wizard-steps">
+                <button type="button" id="pill-step-1" class="step-pill active" onclick="setWizardStep(1)">1. Alapok & Kód</button>
+                <button type="button" id="pill-step-2" class="step-pill" onclick="setWizardStep(2)">2. Logó</button>
+                <button type="button" id="pill-step-3" class="step-pill" onclick="setWizardStep(3)">3. Display</button>
+                <button type="button" id="pill-step-4" class="step-pill" onclick="setWizardStep(4)">4. Splash</button>
+                <button type="button" id="pill-step-5" class="step-pill" onclick="setWizardStep(5)">5. Menus</button>
+                <button type="button" id="pill-step-6" class="step-pill" onclick="setWizardStep(6)">6. WebView</button>
+                <button type="button" id="pill-step-7" class="step-pill" onclick="setWizardStep(7)">7. Permissions</button>
+            </div>
 
-    <!-- KÖZÖS CSENGŐHANG VÁLASZTÓ -->
-    <div class="sound-box">
-        <label for="csengoTipus">Csengőhang (min. 60 mp folyamatos csengés):</label>
-        <div class="sound-controls">
-            <select id="csengoTipus" class="csengo-valaszto" onchange="mentCsengoBeallitas()">
-                <option value="matrix">1. Mátrix Impulzus</option>
-                <option value="retro">2. Retro Csipogás</option>
-                <option value="dallam">3. Terminál Dallam</option>
-                <option value="riado">4. Dupla Riadó</option>
-                <option value="szirena">5. Kiber Sziréna</option>
-                <option value="pulzus">6. Pulzus Dob</option>
-                <option value="harang">7. Éjjeli Harang</option>
-                <option value="kaszkad">8. Mátrix Kaszkád</option>
-            </select>
-            <button class="preset" onclick="feloldAudio(); lejatszCsengoMinta(document.getElementById('csengoTipus').value)">🔊 Teszt</button>
-        </div>
-    </div>
-</div>
+            <!-- STEP 1: ALAPOK & KÓD -->
+            <div id="wstep-1" class="wizard-pane active">
+                <label>Alkalmazás neve</label>
+                <input type="text" id="appName" value="Mátrix Óra" oninput="updateDefaultLogoText()">
 
-<script>
-    // Audio feloldás és fenntartás WebView / mobilböngésző alatt
-    function biztositAudioCtx() {
-        if (!biztositAudioCtx.ctx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) biztositAudioCtx.ctx = new Ctx();
-        }
-        const ctx = biztositAudioCtx.ctx;
-        if (ctx && ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-        }
-        return ctx;
-    }
-
-    function feloldAudio() {
-        const ctx = biztositAudioCtx();
-        if (!ctx) return;
-        try {
-            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.02);
-        } catch (e) {}
-    }
-
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
-        document.addEventListener(ev, feloldAudio, { passive: true });
-    });
-
-    // Képernyő ébren tartás (Wake Lock API)
-    let wakeLockSentinel = null;
-    let wakeLockKert = false;
-
-    async function valtsWakeLock() {
-        const btn = document.getElementById('wakelockKapcsolo');
-        if (!wakeLockKert) {
-            wakeLockKert = true;
-            await aktivizalWakeLock();
-            btn.textContent = 'Ébren tartás: BE';
-            btn.classList.add('on');
-        } else {
-            wakeLockKert = false;
-            if (wakeLockSentinel) {
-                try { await wakeLockSentinel.release(); } catch (e) {}
-                wakeLockSentinel = null;
-            }
-            btn.textContent = 'Ébren tartás: KI';
-            btn.classList.remove('on');
-        }
-    }
-
-    async function aktivizalWakeLock() {
-        if (!wakeLockKert || !('wakeLock' in navigator)) return;
-        try {
-            wakeLockSentinel = await navigator.wakeLock.request('screen');
-        } catch (e) {}
-    }
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-            feloldAudio();
-            if (wakeLockKert) aktivizalWakeLock();
-            frissitOra();
-        }
-    });
-
-    // Mátrix háttér animáció
-    const canvas = document.getElementById('matrixCanvas');
-    const ctx = canvas.getContext('2d');
-    const karakterek = '01アイウエオカキクケコサシスセソタチツテトナニヌネノMATRIX<>#$*+';
-    const betumeret = 16;
-    let oszlopok = [];
-    let cseppek = [];
-    let matrixAktiv = true;
-
-    function meretezMatrix() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const ujOszlopSzam = Math.max(1, Math.floor(canvas.width / betumeret));
-        oszlopok = Array.from({ length: ujOszlopSzam }, (_, i) => i);
-        cseppek = Array.from({ length: ujOszlopSzam }, () => Math.random() * (canvas.height / betumeret));
-    }
-
-    function rajzolMatrix() {
-        if (!matrixAktiv) return;
-        ctx.fillStyle = 'rgba(2, 9, 4, 0.08)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.font = `${betumeret}px "Courier New", monospace`;
-
-        for (let i = 0; i < oszlopok.length; i++) {
-            const kar = karakterek[Math.floor(Math.random() * karakterek.length)];
-            const x = i * betumeret;
-            const y = cseppek[i] * betumeret;
-
-            ctx.fillStyle = Math.random() > 0.92 ? '#b8ffcf' : '#00ff66';
-            ctx.fillText(kar, x, y);
-
-            if (y > canvas.height && Math.random() > 0.975) {
-                cseppek[i] = 0;
-            }
-            cseppek[i] += 0.9;
-        }
-    }
-
-    function valtsMatrixHatter() {
-        matrixAktiv = !matrixAktiv;
-        canvas.style.display = matrixAktiv ? 'block' : 'none';
-        const btn = document.getElementById('matrixKapcsolo');
-        btn.textContent = matrixAktiv ? 'Mátrix: BE' : 'Mátrix: KI';
-        btn.classList.toggle('on', matrixAktiv);
-    }
-
-    window.addEventListener('resize', meretezMatrix);
-    meretezMatrix();
-    setInterval(rajzolMatrix, 45);
-
-    // 8 egyedi csengőhang Web Audio API-val
-    function hangotJatszik(freq, kezdetOffset, tartam, tipus = 'sine', erosseg = 0.2, csuszFreq = null) {
-        const audioCtx = biztositAudioCtx();
-        if (!audioCtx) return;
-        const most = audioCtx.currentTime + kezdetOffset;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = tipus;
-        osc.frequency.setValueAtTime(freq, most);
-        if (csuszFreq) {
-            osc.frequency.exponentialRampToValueAtTime(csuszFreq, most + tartam);
-        }
-
-        gain.gain.setValueAtTime(0.0001, most);
-        gain.gain.exponentialRampToValueAtTime(erosseg, most + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, most + tartam);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(most);
-        osc.stop(most + tartam + 0.02);
-    }
-
-    function lejatszCsengoMinta(tipus) {
-        feloldAudio();
-        try {
-            if (tipus === 'retro') {
-                hangotJatszik(740, 0, 0.12, 'square', 0.15);
-                hangotJatszik(988, 0.15, 0.12, 'square', 0.15);
-                hangotJatszik(740, 0.30, 0.12, 'square', 0.15);
-                hangotJatszik(988, 0.45, 0.18, 'square', 0.15);
-            } else if (tipus === 'dallam') {
-                hangotJatszik(523.25, 0.0, 0.16, 'triangle', 0.22);
-                hangotJatszik(659.25, 0.17, 0.16, 'triangle', 0.22);
-                hangotJatszik(783.99, 0.34, 0.16, 'triangle', 0.22);
-                hangotJatszik(1046.5, 0.52, 0.35, 'triangle', 0.24);
-            } else if (tipus === 'riado') {
-                hangotJatszik(880, 0.0, 0.16, 'sawtooth', 0.15);
-                hangotJatszik(660, 0.18, 0.16, 'sawtooth', 0.15);
-                hangotJatszik(880, 0.38, 0.16, 'sawtooth', 0.15);
-                hangotJatszik(660, 0.56, 0.22, 'sawtooth', 0.15);
-            } else if (tipus === 'szirena') {
-                hangotJatszik(420, 0.0, 0.42, 'sawtooth', 0.14, 920);
-                hangotJatszik(920, 0.44, 0.42, 'sawtooth', 0.14, 420);
-            } else if (tipus === 'pulzus') {
-                hangotJatszik(130, 0.0, 0.18, 'sine', 0.28, 55);
-                hangotJatszik(130, 0.24, 0.18, 'sine', 0.28, 55);
-                hangotJatszik(587.33, 0.48, 0.22, 'triangle', 0.18);
-            } else if (tipus === 'harang') {
-                hangotJatszik(587.33, 0.0, 0.55, 'sine', 0.2);
-                hangotJatszik(1174.66, 0.0, 0.35, 'triangle', 0.12);
-                hangotJatszik(783.99, 0.45, 0.60, 'sine', 0.18);
-            } else if (tipus === 'kaszkad') {
-                const hangok = [330, 440, 554.37, 659.25, 880, 659.25];
-                hangok.forEach((f, idx) => hangotJatszik(f, idx * 0.11, 0.13, 'square', 0.12));
-            } else {
-                hangotJatszik(440, 0.0, 0.14, 'sine', 0.22);
-                hangotJatszik(660, 0.14, 0.14, 'sine', 0.22);
-                hangotJatszik(880, 0.28, 0.28, 'triangle', 0.22);
-            }
-        } catch (e) {}
-    }
-
-    function mentCsengoBeallitas() {
-        const val = document.getElementById('csengoTipus').value;
-        localStorage.setItem('matrix_ora_csengo', val);
-    }
-
-    (function betoltCsengoBeallitas() {
-        const mentett = localStorage.getItem('matrix_ora_csengo');
-        if (mentett) {
-            const sel = document.getElementById('csengoTipus');
-            if ([...sel.options].some(o => o.value === mentett)) {
-                sel.value = mentett;
-            }
-        }
-    })();
-
-    // Legalább 1 perces (60 mp) folyamatos csengés + rezgés + értesítés
-    const MIN_CSENGES_MP = 60;
-    let aktivEbresztoCimke = '';
-    let csengesCiklusTimer = null;
-    let csengesMasodpercTimer = null;
-    let rezgesTimer = null;
-    let hatralevoCsengesMp = 0;
-    let szundiEngedelyezett = true;
-
-    function rezgesPulzus() {
-        if ('vibrate' in navigator) {
-            try { navigator.vibrate([450, 250, 450]); } catch (e) {}
-        }
-    }
-
-    function kuldRendszerErtesitest(cim) {
-        if (!('Notification' in window)) return;
-        if (Notification.permission === 'granted') {
-            try { new Notification('Mátrix Óra', { body: cim }); } catch (e) {}
-        } else if (Notification.permission === 'default') {
-            Notification.requestPermission().then(perm => {
-                if (perm === 'granted') {
-                    try { new Notification('Mátrix Óra', { body: cim }); } catch (e) {}
-                }
-            }).catch(() => {});
-        }
-    }
-
-    function inditFolyamatosCsengest(cim, engedSzundit = true) {
-        leallitCsengest();
-        feloldAudio();
-        aktivEbresztoCimke = cim;
-        hatralevoCsengesMp = MIN_CSENGES_MP;
-        szundiEngedelyezett = engedSzundit;
-
-        document.getElementById('riadoSzoveg').textContent = `⏰ ${cim}`;
-        document.getElementById('riadoHatralevo').textContent = `Hátralévő csengési idő: ${hatralevoCsengesMp} mp`;
-        document.getElementById('szundiGomb').style.display = engedSzundit ? 'inline-block' : 'none';
-        document.getElementById('riadoBanner').classList.add('active');
-
-        kuldRendszerErtesitest(cim);
-        rezgesPulzus();
-        rezgesTimer = setInterval(rezgesPulzus, 1800);
-
-        const hangValaszto = () => document.getElementById('csengoTipus').value;
-        lejatszCsengoMinta(hangValaszto());
-        csengesCiklusTimer = setInterval(() => lejatszCsengoMinta(hangValaszto()), 1150);
-
-        csengesMasodpercTimer = setInterval(() => {
-            hatralevoCsengesMp -= 1;
-            if (hatralevoCsengesMp <= 0) {
-                leallitCsengest();
-            } else {
-                document.getElementById('riadoHatralevo').textContent = `Hátralévő csengési idő: ${hatralevoCsengesMp} mp`;
-            }
-        }, 1000);
-    }
-
-    function leallitCsengest() {
-        clearInterval(csengesCiklusTimer);
-        clearInterval(csengesMasodpercTimer);
-        clearInterval(rezgesTimer);
-        csengesCiklusTimer = null;
-        csengesMasodpercTimer = null;
-        rezgesTimer = null;
-        hatralevoCsengesMp = 0;
-        if ('vibrate' in navigator) {
-            try { navigator.vibrate(0); } catch (e) {}
-        }
-        document.getElementById('riadoBanner').classList.remove('active');
-    }
-
-    // Fülváltás
-    function valtsFul(id, btn) {
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        if (btn) btn.classList.add('active');
-    }
-
-    // Ébresztő kezelés
-    let ebresztok = JSON.parse(localStorage.getItem('matrix_ora_ebresztok') || '[]');
-    let utolsoCsengettKulcs = '';
-
-    function mentEbresztok() {
-        localStorage.setItem('matrix_ora_ebresztok', JSON.stringify(ebresztok));
-    }
-
-    function megjelenitEbresztok() {
-        const lista = document.getElementById('ebresztoLista');
-        if (!ebresztok.length) {
-            lista.innerHTML = '<div style="color: var(--muted); font-size: 12px; text-align: center; padding: 8px;">Még nincs beállított ébresztő.</div>';
-            return;
-        }
-        lista.innerHTML = ebresztok
-            .map(e => `
-                <div class="alarm-item">
-                    <div>
-                        <div class="alarm-time">${e.ido}</div>
-                        <div class="alarm-label">${e.cimke || 'Ébresztő'}</div>
+                <div style="display:flex; gap:8px;">
+                    <div style="flex:2;">
+                        <label>Csomag azonosító (Package ID)</label>
+                        <input type="text" id="pkgId" value="hu.sajat.matrixora">
                     </div>
-                    <div class="alarm-actions">
-                        <button class="mini-toggle ${e.aktiv ? 'on' : ''}" onclick="kapcsolEbresztot('${e.id}')">${e.aktiv ? 'BE' : 'KI'}</button>
-                        <button class="mini-toggle" style="border-color: rgba(255,59,92,0.5); color: #ff9eb0;" onclick="torolEbresztot('${e.id}')">✕</button>
+                    <div style="flex:1;">
+                        <label>Verzió</label>
+                        <input type="text" id="appVer" value="v1.0.0">
                     </div>
                 </div>
-            `).join('');
+
+                <div id="websiteBox" style="display:none;">
+                    <label>Weboldal URL címe (https://...)</label>
+                    <input type="url" id="webUrl" placeholder="https://pelda.hu">
+                    <button type="button" class="btn btn-soft" onclick="wrapWebsite()">Weboldal átalakítása HTML keretté</button>
+                </div>
+
+                <div id="fileBox">
+                    <label>Script fájl kiválasztása (.html, .js, .txt, .zip)</label>
+                    <input type="file" id="fileInput" accept=".html,.htm,.js,.txt,.zip" onchange="handleFileSelect(event)">
+                </div>
+
+                <label>Forráskód (HTML / CSS / JS)</label>
+                <textarea id="codeInput" placeholder="Illeszd be ide a teljes HTML vagy JavaScript kódot..."></textarea>
+            </div>
+
+            <!-- STEP 2: SAJÁT LOGÓ -->
+            <div id="wstep-2" class="wizard-pane">
+                <label>Alkalmazás saját logója (kép, emoji, monogram vagy PNG letöltés)</label>
+                <div class="logo-box">
+                    <div class="logo-preview" id="logoPreview"></div>
+                    <div style="flex:1;">
+                        <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoFile(event)" style="padding:7px; font-size:12px;">
+                        <div class="preset-logos">
+                            <button type="button" class="preset-btn selected" style="background:#1e2028;" onclick="setPresetLogo('custom', '#1e2028', this)">⚡</button>
+                            <button type="button" class="preset-btn" style="background:#0284c7;" onclick="setPresetLogo('auto', '#0284c7', this)">AB</button>
+                            <button type="button" class="preset-btn" style="background:#16a34a;" onclick="setPresetLogo('🚗', '#16a34a', this)">🚗</button>
+                            <button type="button" class="preset-btn" style="background:#7c3aed;" onclick="setPresetLogo('⏰', '#7c3aed', this)">⏰</button>
+                            <button type="button" class="preset-btn" style="background:#dc2626;" onclick="setPresetLogo('🔥', '#dc2626', this)">🔥</button>
+                            <button type="button" class="pill-btn" style="padding:6px 10px; font-size:11px;" onclick="downloadLogoPng()">🖼️ Logó PNG</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: DISPLAY (Colors, bars & orientation) -->
+            <div id="wstep-3" class="wizard-pane">
+                <div class="opt-row">
+                    <div><div class="opt-title">Theme / accent color</div><div class="opt-sub" id="lblAccent">#3B82F6</div></div>
+                    <input type="color" id="dispAccent" value="#3B82F6" oninput="updateColorLabel('dispAccent','lblAccent')">
+                </div>
+                <div class="opt-row">
+                    <div><div class="opt-title">Status bar color</div><div class="opt-sub" id="lblStatus">#FFFFFF</div></div>
+                    <input type="color" id="dispStatus" value="#FFFFFF" oninput="updateColorLabel('dispStatus','lblStatus')">
+                </div>
+                <div class="opt-row">
+                    <div><div class="opt-title">Navigation bar color</div><div class="opt-sub" id="lblNav">#8B5CF6</div></div>
+                    <input type="color" id="dispNav" value="#8B5CF6" oninput="updateColorLabel('dispNav','lblNav')">
+                </div>
+                <div class="opt-row">
+                    <div><div class="opt-title">Background color</div><div class="opt-sub" id="lblBg">#FFFFFF</div></div>
+                    <input type="color" id="dispBg" value="#FFFFFF" oninput="updateColorLabel('dispBg','lblBg')">
+                </div>
+                <div class="opt-row">
+                    <div>
+                        <div class="opt-title">Different background in dark mode</div>
+                        <div class="opt-sub">Sötét rendszertéma esetén sötét háttér használata</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="dispDarkBg"><span class="slider"></span></label>
+                </div>
+                <label>Orientation (Képernyőtájolás)</label>
+                <select id="dispOrientation">
+                    <option value="system">Follow system (Rendszer követése)</option>
+                    <option value="portrait">Portrait (Álló)</option>
+                    <option value="landscape">Landscape (Fekvő)</option>
+                </select>
+            </div>
+
+            <!-- STEP 4: SPLASH (Launch screen) -->
+            <div id="wstep-4" class="wizard-pane">
+                <div class="opt-row">
+                    <div>
+                        <div class="opt-title">Indítóképernyő (Splash screen)</div>
+                        <div class="opt-sub">Megjelenik az alkalmazás indításakor</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="splashEnabled" checked><span class="slider"></span></label>
+                </div>
+                <label>Logo size: <strong id="lblLogoSize">96 dp</strong></label>
+                <input type="range" id="splashLogoSize" min="48" max="180" value="96" oninput="updateRangeLabel('splashLogoSize','lblLogoSize',' dp')">
+
+                <label>Corner radius: <strong id="lblCorner">24 dp</strong></label>
+                <input type="range" id="splashCorner" min="0" max="90" value="24" oninput="updateRangeLabel('splashCorner','lblCorner',' dp')">
+
+                <label>Tagline (opcionális felirat a logó alatt)</label>
+                <input type="text" id="splashTagline" placeholder="pl. Vortex App">
+
+                <label>Loading indicator</label>
+                <select id="splashLoader">
+                    <option value="none">None</option>
+                    <option value="spinner">Spinner (Forgó kör)</option>
+                    <option value="bar">Progress bar (Töltőcsík)</option>
+                </select>
+
+                <label>Minimum time on screen: <strong id="lblSplashTime">1,0 s</strong></label>
+                <input type="range" id="splashTime" min="0" max="4" step="0.5" value="1" oninput="updateSplashTimeLabel()">
+            </div>
+
+            <!-- STEP 5: MENUS (Toolbar, tabs and drawer) -->
+            <div id="wstep-5" class="wizard-pane">
+                <div class="opt-row">
+                    <div>
+                        <div class="opt-title">Felső eszköztár (Toolbar) megjelenítése</div>
+                        <div class="opt-sub">Navigációs sáv az app tetején</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="menuToolbar"><span class="slider"></span></label>
+                </div>
+                <label>Title (üres = alkalmazás neve)</label>
+                <input type="text" id="menuTitle" placeholder="Title (empty = page title)">
+
+                <div class="opt-row">
+                    <div><div class="opt-title">Toolbar color</div><div class="opt-sub" id="lblTbColor">#3B82F6</div></div>
+                    <input type="color" id="menuTbColor" value="#3B82F6" oninput="updateColorLabel('menuTbColor','lblTbColor')">
+                </div>
+                <div class="opt-row">
+                    <div class="opt-title">Back button</div>
+                    <label class="switch"><input type="checkbox" id="menuBack" checked><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-title">Refresh button</div>
+                    <label class="switch"><input type="checkbox" id="menuRefresh" checked><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-title">Home button</div>
+                    <label class="switch"><input type="checkbox" id="menuHome" checked><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-title">Share button</div>
+                    <label class="switch"><input type="checkbox" id="menuShare" checked><span class="slider"></span></label>
+                </div>
+
+                <label>Bottom tabs (2–5 alsó fül)</label>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="newBottomTab" placeholder="Fül neve (pl. Napló)">
+                    <button type="button" class="pill-btn" onclick="addBottomTab()">+ Add</button>
+                </div>
+                <div id="bottomTabsList"></div>
+
+                <div class="opt-row" style="margin-top:8px;">
+                    <div>
+                        <div class="opt-title">Side drawer menu</div>
+                        <div class="opt-sub">Oldalsó menü a ☰ gombbal</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="menuDrawer" checked><span class="slider"></span></label>
+                </div>
+                <input type="text" id="drawerTitle" placeholder="Header title" style="margin-bottom:6px;">
+                <input type="text" id="drawerSub" placeholder="Header subtitle">
+            </div>
+
+            <!-- STEP 6: WEBVIEW (Browsing & navigation) -->
+            <div id="wstep-6" class="wizard-pane">
+                <div class="opt-row">
+                    <div class="opt-title">Pull to refresh</div>
+                    <label class="switch"><input type="checkbox" id="wvPull" checked><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div><div class="opt-title">Hide the scroll bar</div><div class="opt-sub">Az oldal görgethető marad, csak a sáv rejtett</div></div>
+                    <label class="switch"><input type="checkbox" id="wvHideScroll"><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-title">Pinch to zoom</div>
+                    <label class="switch"><input type="checkbox" id="wvZoom"><span class="slider"></span></label>
+                </div>
+                <label>External links</label>
+                <select id="wvExtLinks">
+                    <option value="browser">Open in browser</option>
+                    <option value="inside">Open inside app</option>
+                </select>
+                <div class="opt-row">
+                    <div class="opt-title">Press back twice to exit</div>
+                    <label class="switch"><input type="checkbox" id="wvBackTwice" checked><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div><div class="opt-title">Edge swipe back/forward</div><div class="opt-sub">Képernyő széléről húzásos előzmény</div></div>
+                    <label class="switch"><input type="checkbox" id="wvEdgeSwipe"><span class="slider"></span></label>
+                </div>
+                <label>Mixed content</label>
+                <select id="wvMixed">
+                    <option value="compatible">Compatible (recommended)</option>
+                    <option value="always">Always allow</option>
+                    <option value="never">Never allow</option>
+                </select>
+                <div class="opt-row">
+                    <div class="opt-title">Back button walks page history</div>
+                    <label class="switch"><input type="checkbox" id="wvBackHistory" checked><span class="slider"></span></label>
+                </div>
+                <div class="opt-row">
+                    <div><div class="opt-title">http:// bridge for local apps</div><div class="opt-sub">Helyi http:// API-k és LAN eszközök elérése</div></div>
+                    <label class="switch"><input type="checkbox" id="wvHttpBridge" checked><span class="slider"></span></label>
+                </div>
+                <label>Page load timeout: <strong id="lblTimeout">25 s</strong></label>
+                <input type="range" id="wvTimeout" min="0" max="60" value="25" oninput="updateRangeLabel('wvTimeout','lblTimeout',' s')">
+            </div>
+
+            <!-- STEP 7: PERMISSIONS -->
+            <div id="wstep-7" class="wizard-pane">
+                <div class="opt-row">
+                    <div>
+                        <div class="opt-title">Ask at first launch</div>
+                        <div class="opt-sub">Kiválasztott engedélyek kérése első indításkor</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="permAskFirst" checked><span class="slider"></span></label>
+                </div>
+                <label class="perm-row"><input type="checkbox" id="permInternet" checked><div><div class="opt-title">Internet</div><div class="opt-sub">Online tartalmak, API-k és CDN-ek betöltése</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permCamera"><div><div class="opt-title">Camera</div><div class="opt-sub">Kamera előnézet és QR / vonalkód olvasó</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permMic"><div><div class="opt-title">Microphone</div><div class="opt-sub">Hangfelvétel és hangalapú bevitel</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permLocation"><div><div class="opt-title">Location</div><div class="opt-sub">navigator.geolocation (GPS)</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permApproxLoc"><div><div class="opt-title">Approximate location only</div><div class="opt-sub">Város szintű helymeghatározás GPS nélkül</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permVibrate" checked><div><div class="opt-title">Vibration</div><div class="opt-sub">navigator.vibrate rezgés visszajelzés</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permNotify" checked><div><div class="opt-title">Notifications & reminders</div><div class="opt-sub">Értesítések és ütemezett emlékeztetők</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permAlarm" checked><div><div class="opt-title">Alarm clock / calendar app</div><div class="opt-sub">Pontos riasztások (USE_EXACT_ALARM)</div></div></label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+                <button type="button" class="btn btn-soft" onclick="previewApp()">👁️ Élő előnézet</button>
+                <button type="button" class="btn btn-soft" onclick="checkCodeHealth()">🩺 Kódellenőrzés</button>
+                <button type="button" class="btn btn-soft" onclick="saveProjectLocally()">💾 Mentés</button>
+                <button type="button" class="btn btn-soft" onclick="downloadHtmlFile()">⬇️ Kész .HTML</button>
+            </div>
+            <iframe id="previewFrame"></iframe>
+
+            <button type="button" class="btn btn-green" onclick="buildApkNow()">🚀 APK GENERÁLÁSA ÖSSZES BEÁLLÍTÁSSAL</button>
+            <div id="buildStatus" class="status-box"></div>
+        </div>
+    </div>
+
+    <!-- 2. MY APPS TAB -->
+    <div id="tab-apps" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0;">My apps · <span id="appCount">0</span></h2>
+            <button type="button" class="pill-btn" onclick="openBuilder('code')">+ Új app</button>
+        </div>
+        <div id="myAppsList"></div>
+    </div>
+
+    <!-- 3. TEMPLATES TAB -->
+    <div id="tab-templates" class="page">
+        <h2 style="margin:0 0 12px 0;">Templates (Sablonok)</h2>
+        <div class="card">
+            <h3>🚗 Gépjármű Napló v40 (Szerkeszthető adatokkal)</h3>
+            <p>Rendszámkereső, cég/sofőr utólagos átírása, napi lista és CSV export.</p>
+            <button type="button" class="btn btn-green" onclick="loadTemplate('gepjarmu')">Gépjármű Napló betöltése</button>
+        </div>
+        <div class="card">
+            <h3>🌐 Teljes képernyős WebView keret</h3>
+            <p>Bármilyen weboldal vagy webalkalmazás megjelenítésére.</p>
+            <button type="button" class="btn btn-primary" onclick="loadTemplate('webview')">Sablon betöltése a szerkesztőbe</button>
+        </div>
+        <div class="card">
+            <h3>📝 Egyszerű Jegyzet & Feladatlista app</h3>
+            <p>Azonnal telepíthető, telefonon tároló teendőlista.</p>
+            <button type="button" class="btn btn-primary" onclick="loadTemplate('todo')">Sablon betöltése a szerkesztőbe</button>
+        </div>
+    </div>
+
+    <!-- 4. AI ASSISTANT TAB -->
+    <div id="tab-ai" class="page">
+        <h2 style="margin:0 0 12px 0;">✨ Saját AI Kódgenerátor</h2>
+        <div class="card">
+            <h3>Kreditmentes AI (Saját API kulccsal)</h3>
+            <p>Add meg a saját Google Gemini API kulcsodat, és közvetlenül az appban írhatsz vagy módosíthatsz scripteket.</p>
+            <label>Gemini API Kulcs (AIza...)</label>
+            <input type="password" id="geminiKey" placeholder="AIzaSy...">
+            <button type="button" class="btn btn-soft" onclick="saveAiKey()">API kulcs mentése</button>
+        </div>
+        <div class="card">
+            <h3>Mit készítsen vagy módosítson az AI?</h3>
+            <textarea id="aiPrompt" style="min-height:100px; font-family:inherit;" placeholder="Pl.: Írj egy egyszerű üzemanyag-fogyasztás számoló HTML alkalmazást sötét módban..."></textarea>
+            <button type="button" class="btn btn-green" onclick="runAiGenerate()">✨ Kód generálása a szerkesztőbe</button>
+            <div id="aiStatus" class="status-box"></div>
+        </div>
+    </div>
+
+    <!-- 5. SETTINGS TAB -->
+    <div id="tab-settings" class="page">
+        <h2 style="margin:0 0 12px 0;">Settings</h2>
+
+        <div class="set-row" onclick="togglePanel('panel-github')">
+            <div class="set-icon">🔑</div>
+            <div>
+                <strong>Build Motor & GitHub Token</strong><br>
+                <span style="font-size:12px; color:var(--muted);">Automata APK fordító csatlakoztatása</span>
+            </div>
+        </div>
+        <div class="card set-panel open" id="panel-github">
+            <label>GitHub Felhasználónév</label>
+            <input type="text" id="ghUser" placeholder="pl. felhasznalonev">
+            <label>Repository neve</label>
+            <input type="text" id="ghRepo" value="apk-gyar">
+            <label>Personal Access Token (repo + workflow)</label>
+            <input type="password" id="ghToken" placeholder="ghp_...">
+            <button type="button" class="btn btn-primary" onclick="saveSettings()">Kapcsolat mentése</button>
+        </div>
+
+        <div class="set-row" onclick="togglePanel('panel-builds')">
+            <div class="set-icon">🔧</div>
+            <div>
+                <strong>Builds</strong><br>
+                <span style="font-size:12px; color:var(--muted);">Default: APK (Debug / Signed)</span>
+            </div>
+        </div>
+        <div class="card set-panel" id="panel-builds">
+            <label>Kimeneti formátum</label>
+            <select id="buildType">
+                <option value="apk">APK (Közvetlen telepítés telefonra)</option>
+                <option value="aab">AAB (Google Play Áruház csomag)</option>
+            </select>
+        </div>
+
+        <div class="set-row" onclick="toggleTheme()">
+            <div class="set-icon">🎨</div>
+            <div>
+                <strong>Appearance</strong><br>
+                <span style="font-size:12px; color:var(--muted);" id="themeLabel">Light · Koppints a váltáshoz</span>
+            </div>
+        </div>
+
+        <div class="set-row" onclick="togglePanel('panel-signing')">
+            <div class="set-icon">🛡️</div>
+            <div>
+                <strong>Signing & Backups</strong><br>
+                <span style="font-size:12px; color:var(--muted);">Projektek és logók mentése fájlba</span>
+            </div>
+        </div>
+        <div class="card set-panel" id="panel-signing">
+            <p style="margin-bottom:10px;">Mentsd el az összes projektedet egy JSON fájlba, hogy telefoncserekor is megmaradjanak.</p>
+            <button type="button" class="btn btn-soft" onclick="exportAllBackup()">📤 Biztonsági mentés letöltése</button>
+            <label>Mentés visszaállítása (.json)</label>
+            <input type="file" accept=".json" onchange="importAllBackup(event)">
+        </div>
+
+        <div class="card" style="background:var(--pill);">
+            <div style="font-size:11px; font-weight:700; color:var(--muted);">FEJLESZTŐ</div>
+            <input type="text" id="devNameBox" value="Fehér Dávid" oninput="saveDevName()" style="margin-top:6px;">
+        </div>
+
+        <div class="card" style="background:var(--pill);">
+            <div style="font-size:11px; font-weight:700; color:var(--muted);">DEVICE ID</div>
+            <div style="font-family:monospace; font-size:13px; margin-top:4px;" id="deviceIdBox"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">🏠<span>Home</span></div>
+        <div class="nav-item" id="nav-apps" onclick="switchTab('apps')">🎛️<span>My apps</span></div>
+        <div class="nav-item" id="nav-templates" onclick="switchTab('templates')">❖<span>Templates</span></div>
+        <div class="nav-item" id="nav-ai" onclick="switchTab('ai')">✨<span>AI</span></div>
+        <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">⚙️<span>Settings</span></div>
+    </div>
+
+<script>
+    const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="60" height="60" rx="14" fill="#1e2028"/><circle cx="32" cy="32" r="18" stroke="#d9384e" stroke-width="4"/><path d="M18 28H46V36H18Z" fill="#c92a42"/><path d="M28 18H36V46H28Z" fill="#c92a42"/><polygon points="36,12 24,33 32,33 27,52 42,29 33,29" fill="#f5b027"/></svg>`;
+
+    let devId = localStorage.getItem('vortex_dev_id');
+    if (!devId) {
+        devId = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2,'0')).join('');
+        localStorage.setItem('vortex_dev_id', devId);
+    }
+    document.getElementById('deviceIdBox').innerText = devId;
+
+    const savedDevName = localStorage.getItem('vortex_dev_name');
+    if (savedDevName) {
+        document.getElementById('devNameBox').value = savedDevName;
+    } else {
+        localStorage.setItem('vortex_dev_name', 'Fehér Dávid');
     }
 
-    function hozzaadEbresztot() {
-        feloldAudio();
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().catch(() => {});
+    function getDevName() {
+        return (document.getElementById('devNameBox')?.value || localStorage.getItem('vortex_dev_name') || 'Fehér Dávid').trim() || 'Fehér Dávid';
+    }
+
+    function saveDevName() {
+        localStorage.setItem('vortex_dev_name', getDevName());
+    }
+
+    function setBuildStatusBox(text, isError = false) {
+        const st = document.getElementById('buildStatus');
+        st.style.display = 'block';
+        st.classList.toggle('error', isError);
+        st.textContent = text;
+    }
+
+    function updateColorLabel(inputId, labelId) {
+        const el = document.getElementById(inputId);
+        const lbl = document.getElementById(labelId);
+        if (el && lbl) lbl.innerText = el.value.toUpperCase();
+    }
+
+    function updateRangeLabel(inputId, labelId, suffix) {
+        const el = document.getElementById(inputId);
+        const lbl = document.getElementById(labelId);
+        if (el && lbl) lbl.innerText = el.value + suffix;
+    }
+
+    function updateSplashTimeLabel() {
+        const el = document.getElementById('splashTime');
+        const lbl = document.getElementById('lblSplashTime');
+        if (el && lbl) lbl.innerText = el.value.replace('.', ',') + ' s';
+    }
+
+    function setWizardStep(step) {
+        document.querySelectorAll('.wizard-pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.step-pill').forEach(b => b.classList.remove('active'));
+        const pane = document.getElementById('wstep-' + step);
+        const pill = document.getElementById('pill-step-' + step);
+        if (pane) pane.classList.add('active');
+        if (pill) {
+            pill.classList.add('active');
+            pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
-        const idoInput = document.getElementById('ebresztoIdoInput');
-        const cimkeInput = document.getElementById('ebresztoCimkeInput');
-        if (!idoInput.value) return;
-
-        ebresztok.push({
-            id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-            ido: idoInput.value,
-            cimke: cimkeInput.value.trim() || 'Ébresztő',
-            aktiv: true
-        });
-        ebresztok.sort((a, b) => a.ido.localeCompare(b.ido));
-        cimkeInput.value = '';
-        mentEbresztok();
-        megjelenitEbresztok();
     }
 
-    function kapcsolEbresztot(id) {
-        feloldAudio();
-        ebresztok = ebresztok.map(e => e.id === id ? { ...e, aktiv: !e.aktiv } : e);
-        mentEbresztok();
-        megjelenitEbresztok();
+    let bottomTabs = [];
+    function addBottomTab() {
+        const inp = document.getElementById('newBottomTab');
+        const val = inp.value.trim();
+        if (!val || bottomTabs.length >= 5) return;
+        bottomTabs.push(val);
+        inp.value = '';
+        renderBottomTabs();
+    }
+    function removeBottomTab(i) {
+        bottomTabs.splice(i, 1);
+        renderBottomTabs();
+    }
+    function renderBottomTabs() {
+        document.getElementById('bottomTabsList').innerHTML = bottomTabs.map((t, i) =>
+            `<span class="tag-chip">${t} <b style="cursor:pointer;color:#dc2626;" onclick="removeBottomTab(${i})">×</b></span>`
+        ).join('');
     }
 
-    function torolEbresztot(id) {
-        ebresztok = ebresztok.filter(e => e.id !== id);
-        mentEbresztok();
-        megjelenitEbresztok();
+    let currentLogo = { mode: 'custom', text: '', bg: '#1e2028', imageData: '' };
+
+    function renderLogoPreview() {
+        const box = document.getElementById('logoPreview');
+        box.style.background = currentLogo.bg || '#1e2028';
+        if (currentLogo.imageData) {
+            box.innerHTML = `<img src="${currentLogo.imageData}" alt="App logó">`;
+        } else if (currentLogo.mode === 'custom') {
+            box.innerHTML = DEFAULT_SVG_LOGO;
+        } else {
+            const label = currentLogo.mode === 'auto'
+                ? (document.getElementById('appName').value.trim().substring(0, 2).toUpperCase() || 'AP')
+                : currentLogo.text;
+            box.innerHTML = `<span>${label}</span>`;
+        }
     }
 
-    function szundiEbreszto() {
-        if (!szundiEngedelyezett) return;
-        leallitCsengest();
-        const most = new Date(Date.now() + 5 * 60 * 1000);
-        const hh = String(most.getHours()).padStart(2, '0');
-        const mm = String(most.getMinutes()).padStart(2, '0');
-        ebresztok.push({
-            id: String(Date.now()) + '_snz',
-            ido: `${hh}:${mm}`,
-            cimke: `${aktivEbresztoCimke || 'Ébresztő'} (szundi)`,
-            aktiv: true
-        });
-        ebresztok.sort((a, b) => a.ido.localeCompare(b.ido));
-        mentEbresztok();
-        megjelenitEbresztok();
+    function updateDefaultLogoText() {
+        if (currentLogo.mode === 'auto' && !currentLogo.imageData) {
+            renderLogoPreview();
+        }
     }
 
-    function ellenorizEbresztok(most) {
-        const hh = String(most.getHours()).padStart(2, '0');
-        const mm = String(most.getMinutes()).padStart(2, '0');
-        const aktualisIdo = `${hh}:${mm}`;
-        const percKulcs = `${most.getFullYear()}-${most.getMonth()}-${most.getDate()}_${aktualisIdo}`;
+    function setPresetLogo(mode, bg, btnEl) {
+        currentLogo.imageData = '';
+        currentLogo.mode = mode;
+        currentLogo.text = (mode === 'auto' || mode === 'custom') ? '' : mode;
+        currentLogo.bg = bg;
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+        if (btnEl) btnEl.classList.add('selected');
+        renderLogoPreview();
+    }
 
-        if (percKulcs !== utolsoCsengettKulcs) {
-            const talalat = ebresztok.find(e => e.aktiv && e.ido === aktualisIdo);
-            if (talalat) {
-                utolsoCsengettKulcs = percKulcs;
-                inditFolyamatosCsengest(`ÉBRESZTŐ: ${talalat.cimke}`, true);
+    function handleLogoFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            currentLogo.imageData = ev.target.result;
+            currentLogo.mode = 'image';
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+            renderLogoPreview();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function downloadLogoPng() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        const drawFinish = () => {
+            const a = document.createElement('a');
+            const safeName = (document.getElementById('appName').value.trim() || 'app').toLowerCase().replace(/[^a-z0-9]/g, '_');
+            a.download = safeName + '_logo.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        };
+
+        if (currentLogo.imageData) {
+            const img = new Image();
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, 512, 512);
+                drawFinish();
+            };
+            img.src = currentLogo.imageData;
+        } else if (currentLogo.mode === 'custom') {
+            const svgBlob = new Blob([DEFAULT_SVG_LOGO], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, 512, 512);
+                URL.revokeObjectURL(url);
+                drawFinish();
+            };
+            img.src = url;
+        } else {
+            ctx.fillStyle = currentLogo.bg || '#1e2028';
+            ctx.fillRect(0, 0, 512, 512);
+            const label = currentLogo.mode === 'auto'
+                ? (document.getElementById('appName').value.trim().substring(0, 2).toUpperCase() || 'AP')
+                : currentLogo.text;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 190px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, 256, 268);
+            drawFinish();
+        }
+    }
+
+    function collectWizardConfig() {
+        return {
+            developer: getDevName(),
+            display: {
+                accent: document.getElementById('dispAccent').value,
+                status: document.getElementById('dispStatus').value,
+                nav: document.getElementById('dispNav').value,
+                bg: document.getElementById('dispBg').value,
+                darkBg: document.getElementById('dispDarkBg').checked,
+                orientation: document.getElementById('dispOrientation').value
+            },
+            splash: {
+                enabled: document.getElementById('splashEnabled').checked,
+                logoSize: document.getElementById('splashLogoSize').value,
+                corner: document.getElementById('splashCorner').value,
+                tagline: document.getElementById('splashTagline').value.trim(),
+                loader: document.getElementById('splashLoader').value,
+                time: parseFloat(document.getElementById('splashTime').value) || 0
+            },
+            menus: {
+                toolbar: document.getElementById('menuToolbar').checked,
+                title: document.getElementById('menuTitle').value.trim(),
+                tbColor: document.getElementById('menuTbColor').value,
+                back: document.getElementById('menuBack').checked,
+                refresh: document.getElementById('menuRefresh').checked,
+                home: document.getElementById('menuHome').checked,
+                share: document.getElementById('menuShare').checked,
+                bottomTabs: [...bottomTabs],
+                drawer: document.getElementById('menuDrawer').checked,
+                drawerTitle: document.getElementById('drawerTitle').value.trim(),
+                drawerSub: document.getElementById('drawerSub').value.trim()
+            },
+            webview: {
+                pull: document.getElementById('wvPull').checked,
+                hideScroll: document.getElementById('wvHideScroll').checked,
+                zoom: document.getElementById('wvZoom').checked,
+                extLinks: document.getElementById('wvExtLinks').value,
+                backTwice: document.getElementById('wvBackTwice').checked,
+                edgeSwipe: document.getElementById('wvEdgeSwipe').checked,
+                mixed: document.getElementById('wvMixed').value,
+                backHistory: document.getElementById('wvBackHistory').checked,
+                httpBridge: document.getElementById('wvHttpBridge').checked,
+                timeout: parseInt(document.getElementById('wvTimeout').value, 10)
+            },
+            permissions: {
+                askFirst: document.getElementById('permAskFirst').checked,
+                internet: document.getElementById('permInternet').checked,
+                camera: document.getElementById('permCamera').checked,
+                mic: document.getElementById('permMic').checked,
+                location: document.getElementById('permLocation').checked,
+                approxLoc: document.getElementById('permApproxLoc').checked,
+                vibrate: document.getElementById('permVibrate').checked,
+                notify: document.getElementById('permNotify').checked,
+                alarm: document.getElementById('permAlarm').checked
             }
+        };
+    }
+
+    function compileEnhancedHtml() {
+        const appName = document.getElementById('appName').value.trim() || 'Vortex App';
+        let raw = document.getElementById('codeInput').value.trim();
+        if (!raw) return '';
+        if (!raw.toLowerCase().includes('<html')) {
+            raw = `<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${appName}</title></head><body><script>\n${raw}\n<\/script></body></html>`;
+        }
+        const cfg = collectWizardConfig();
+        const logoText = currentLogo.mode === 'auto' ? appName.substring(0, 2).toUpperCase() : currentLogo.text;
+        const logoInner = currentLogo.imageData
+            ? `<img src="${currentLogo.imageData}" style="width:100%;height:100%;object-fit:cover;">`
+            : (currentLogo.mode === 'custom' ? DEFAULT_SVG_LOGO : `<span>${logoText}</span>`);
+
+        const headExtras = `
+<meta name="theme-color" content="${cfg.display.status}">
+<meta name="author" content="${cfg.developer}">
+<meta name="vortex-config" content='${JSON.stringify(cfg).replace(/'/g, "&#39;")}'>
+<style>
+  :root { --vortex-accent: ${cfg.display.accent}; --vortex-bg: ${cfg.display.bg}; }
+  ${cfg.webview.hideScroll ? '::-webkit-scrollbar{display:none;} body{-ms-overflow-style:none;scrollbar-width:none;}' : ''}
+  ${cfg.display.darkBg ? '@media(prefers-color-scheme:dark){body{background:#121212 !important;color:#f4f4f5 !important;}}' : ''}
+  #vx-splash {
+    position:fixed; inset:0; z-index:999999; background:${cfg.display.bg};
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition: opacity 0.35s ease;
+  }
+  #vx-splash-logo {
+    width:${cfg.splash.logoSize}px; height:${cfg.splash.logoSize}px;
+    border-radius:${cfg.splash.corner}px; background:${currentLogo.bg || '#1e2028'};
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:${Math.round(cfg.splash.logoSize * 0.38)}px; font-weight:800; overflow:hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  #vx-splash-logo svg, #vx-splash-logo img { width:100%; height:100%; object-fit:cover; display:block; }
+  #vx-toolbar {
+    position:sticky; top:0; z-index:99990; background:${cfg.menus.tbColor}; color:#fff;
+    padding:10px 12px; display:flex; align-items:center; justify-content:space-between;
+    font-family:sans-serif; font-weight:700; font-size:15px;
+  }
+  #vx-toolbar button {
+    background:rgba(255,255,255,0.2); border:none; color:#fff; padding:5px 9px;
+    border-radius:6px; margin-left:4px; font-weight:bold; cursor:pointer;
+  }
+  #vx-bottom-tabs {
+    position:fixed; bottom:0; left:0; right:0; z-index:99990; background:#fff;
+    border-top:1px solid #ddd; display:flex; justify-content:space-around; padding:8px 0;
+    font-family:sans-serif; font-size:12px; font-weight:700;
+  }
+</style>`;
+
+        const toolbarHtml = cfg.menus.toolbar ? `
+<div id="vx-toolbar">
+  <span>${cfg.menus.drawer ? '☰ ' : ''}${cfg.menus.title || appName}</span>
+  <div>
+    ${cfg.menus.back ? '<button onclick="history.back()">◀</button>' : ''}
+    ${cfg.menus.refresh ? '<button onclick="location.reload()">↻</button>' : ''}
+    ${cfg.menus.home ? '<button onclick="window.scrollTo(0,0)">⌂</button>' : ''}
+    ${cfg.menus.share ? '<button onclick="if(navigator.share)navigator.share({title:document.title,url:location.href})">↗</button>' : ''}
+  </div>
+</div>` : '';
+
+        const bottomTabsHtml = (cfg.menus.bottomTabs && cfg.menus.bottomTabs.length > 0) ? `
+<div id="vx-bottom-tabs">
+  ${cfg.menus.bottomTabs.map(t => `<div style="color:${cfg.display.accent};">${t}</div>`).join('')}
+</div>` : '';
+
+        const splashHtml = (cfg.splash.enabled && cfg.splash.time > 0) ? `
+<div id="vx-splash">
+  <div id="vx-splash-logo">${logoInner}</div>
+  ${cfg.splash.tagline ? `<div style="margin-top:14px;font-family:sans-serif;font-weight:700;font-size:15px;color:#334155;">${cfg.splash.tagline}</div>` : ''}
+  ${cfg.splash.loader === 'spinner' ? `<div style="margin-top:14px;width:24px;height:24px;border:3px solid #cbd5e1;border-top-color:${cfg.display.accent};border-radius:50%;animation:vxspin 0.8s linear infinite;"></div><style>@keyframes vxspin{to{transform:rotate(360deg)}}</style>` : ''}
+  ${cfg.splash.loader === 'bar' ? `<div style="margin-top:14px;width:140px;height:4px;background:#e2e8f0;border-radius:4px;overflow:hidden;"><div style="width:60%;height:100%;background:${cfg.display.accent};"></div></div>` : ''}
+</div>
+<script>
+  setTimeout(function(){
+    var s = document.getElementById('vx-splash');
+    if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 350); }
+  }, ${Math.round(cfg.splash.time * 1000)});
+<\/script>` : '';
+
+        let out = raw;
+        if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, headExtras + '\n</head>');
+        else out = headExtras + out;
+
+        if (/<body[^>]*>/i.test(out)) out = out.replace(/<body[^>]*>/i, m => m + '\n' + splashHtml + toolbarHtml);
+        else out = splashHtml + toolbarHtml + out;
+
+        if (bottomTabsHtml) {
+            if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, bottomTabsHtml + '\n</body>');
+            else out += bottomTabsHtml;
+        }
+        return out;
+    }
+
+    function checkCodeHealth() {
+        const code = document.getElementById('codeInput').value;
+        if (!code.trim()) {
+            setBuildStatusBox('⚠️ Nincs kód a szerkesztőben, amit ellenőrizni lehetne.', true);
+            return;
+        }
+        const issues = [];
+        if (!/<html/i.test(code)) issues.push('Nincs benne <html> tag (APK építésnél automatikusan köré tesszük).');
+        if (!/<meta[^>]*viewport/i.test(code)) issues.push('Hiányzik a mobil nézet meta tag (viewport).');
+        const openScripts = (code.match(/<script\b/gi) || []).length;
+        const closeScripts = (code.match(/<\/script>/gi) || []).length;
+        if (openScripts !== closeScripts) issues.push(`Eltérő <script> párok (${openScripts} nyitó, ${closeScripts} záró)!`);
+
+        setBuildStatusBox(
+            issues.length === 0
+                ? '✅ Kódellenőrzés rendben: Nem találtam szerkezeti hibát a scriptben.'
+                : '🩺 Kódellenőrzés észrevételek:\n• ' + issues.join('\n• '),
+            issues.length > 0
+        );
+    }
+
+    function downloadHtmlFile() {
+        const compiled = compileEnhancedHtml();
+        if (!compiled) return alert('Nincs letölthető kód!');
+        const safeName = (document.getElementById('appName').value.trim() || 'alkalmazas').toLowerCase().replace(/[^a-z0-9]/g, '_');
+        const blob = new Blob([compiled], { type: 'text/html;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = safeName + '.html';
+        a.click();
+    }
+
+    let savedApps = JSON.parse(localStorage.getItem('vortex_apps') || '[]');
+    document.getElementById('ghUser').value = localStorage.getItem('ghUser') || '';
+    document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'apk-gyar';
+    document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
+    document.getElementById('geminiKey').value = localStorage.getItem('geminiKey') || '';
+
+    if (localStorage.getItem('vortex_dark') === '1') {
+        document.body.classList.add('dark');
+        document.getElementById('themeLabel').innerText = 'Dark · Koppints a váltáshoz';
+    }
+    renderLogoPreview();
+
+    function updateGhChip() {
+        const u = localStorage.getItem('ghUser');
+        const t = localStorage.getItem('ghToken');
+        document.getElementById('ghStatusChip').innerText = (u && t) ? `✅ GitHub: ${u}` : '🔌 GitHub: Nincs beállítva';
+    }
+    updateGhChip();
+
+    function switchTab(tab) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const pageEl = document.getElementById('tab-' + tab);
+        const navEl = document.getElementById('nav-' + tab);
+        if (pageEl) pageEl.classList.add('active');
+        if (navEl) navEl.classList.add('active');
+        if (tab === 'apps') renderApps();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function togglePanel(id) {
+        document.getElementById(id).classList.toggle('open');
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('vortex_dark', isDark ? '1' : '0');
+        document.getElementById('themeLabel').innerText = (isDark ? 'Dark' : 'Light') + ' · Koppints a váltáshoz';
+    }
+
+    function openBuilder(mode) {
+        switchTab('home');
+        setWizardStep(1);
+        document.getElementById('websiteBox').style.display = (mode === 'website') ? 'block' : 'none';
+        const titles = {
+            website: '🌐 Weboldal → APK',
+            zip: '🗜️ ZIP csomag → APK',
+            file: '📄 HTML fájl → APK',
+            folder: '📁 Mappa / Projekt → APK',
+            code: '💻 HTML / JS Kód → APK'
+        };
+        document.getElementById('builderModeTitle').innerText = titles[mode] || '🛠️ AppBuilder Stúdió';
+        setTimeout(() => {
+            document.getElementById('builderCard').scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+    }
+
+    function wrapWebsite() {
+        const url = document.getElementById('webUrl').value.trim();
+        if (!url) return alert('Írd be a weboldal címét!');
+        document.getElementById('codeInput').value = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body,html{margin:0;padding:0;height:100%;overflow:hidden;}iframe{width:100%;height:100%;border:none;}</style></head><body><iframe src="${url}"></iframe></body></html>`;
+    }
+
+    function handleFileSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const nameNoExt = file.name.replace(/\.[^/.]+$/, "");
+        document.getElementById('appName').value = nameNoExt;
+        document.getElementById('pkgId').value = 'com.vortexapp.' + nameNoExt.toLowerCase().replace(/[^a-z0-9]/g, '');
+        updateDefaultLogoText();
+        const reader = new FileReader();
+        reader.onload = ev => { document.getElementById('codeInput').value = ev.target.result; };
+        reader.readAsText(file);
+    }
+
+    function previewApp() {
+        const frame = document.getElementById('previewFrame');
+        frame.style.display = 'block';
+        frame.srcdoc = compileEnhancedHtml();
+    }
+
+    function saveProjectLocally() {
+        const name = document.getElementById('appName').value.trim() || 'Névtelen App';
+        const pkg = document.getElementById('pkgId').value.trim() || 'com.vortexapp.app';
+        const ver = document.getElementById('appVer').value.trim() || 'v1.0.0';
+        const developer = getDevName();
+        const code = document.getElementById('codeInput').value;
+        const date = new Date().toLocaleDateString('hu-HU');
+        const logoSnapshot = JSON.parse(JSON.stringify(currentLogo));
+        if (logoSnapshot.mode === 'auto' && !logoSnapshot.imageData) {
+            logoSnapshot.text = name.substring(0, 2).toUpperCase() || 'AP';
+        }
+        const wizardCfg = collectWizardConfig();
+
+        const idx = savedApps.findIndex(a => a.pkg === pkg);
+        const item = { name, pkg, ver, developer, code, date, logo: logoSnapshot, wizardCfg };
+        if (idx >= 0) savedApps[idx] = item;
+        else savedApps.unshift(item);
+
+        localStorage.setItem('vortex_apps', JSON.stringify(savedApps));
+        alert('✅ Projekt, fejlesztő, logó és a 7 lépéses beállítások elmentve!');
+    }
+
+    function renderAvatarHtml(app) {
+        const logo = app.logo || { mode: 'custom', bg: '#1e2028' };
+        if (logo.imageData) {
+            return `<div class="app-avatar" style="background:${logo.bg || '#1e2028'}"><img src="${logo.imageData}" alt=""></div>`;
+        }
+        if (logo.mode === 'custom') {
+            return `<div class="app-avatar" style="background:${logo.bg || '#1e2028'}">${DEFAULT_SVG_LOGO}</div>`;
+        }
+        const txt = logo.text || (app.name || 'AP').substring(0, 2).toUpperCase();
+        return `<div class="app-avatar" style="background:${logo.bg || '#1e2028'}">${txt}</div>`;
+    }
+
+    function renderApps() {
+        document.getElementById('appCount').innerText = savedApps.length;
+        const list = document.getElementById('myAppsList');
+        if (savedApps.length === 0) {
+            list.innerHTML = '<div class="card"><p>Még nincs mentett alkalmazásod. Készíts egyet a Home fülön!</p></div>';
+            return;
+        }
+        list.innerHTML = savedApps.map((app, i) => `
+            <div class="app-item">
+                ${renderAvatarHtml(app)}
+                <div class="app-info">
+                    <div class="app-title">${app.name}</div>
+                    <div class="app-pkg">${app.pkg}</div>
+                    <div class="badges">
+                        <span class="badge badge-green">Saját logó</span>
+                        <span class="badge">Offline</span>
+                        <span class="badge">${app.ver}</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--muted); margin-top:4px;">Fejlesztő: ${app.developer || getDevName()} · Mentve: ${app.date}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <button type="button" class="pill-btn" onclick="loadSavedApp(${i})">Megnyit</button>
+                    <button type="button" class="pill-btn" style="color:#dc2626;" onclick="deleteSavedApp(${i})">Töröl</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function loadSavedApp(i) {
+        const app = savedApps[i];
+        document.getElementById('appName').value = app.name;
+        document.getElementById('pkgId').value = app.pkg;
+        document.getElementById('appVer').value = app.ver;
+        if (app.developer) {
+            document.getElementById('devNameBox').value = app.developer;
+            saveDevName();
+        }
+        document.getElementById('codeInput').value = app.code;
+        if (app.logo) {
+            currentLogo = JSON.parse(JSON.stringify(app.logo));
+            renderLogoPreview();
+        }
+        switchTab('home');
+    }
+
+    function deleteSavedApp(i) {
+        if (confirm('Törlöd ezt a projektet?')) {
+            savedApps.splice(i, 1);
+            localStorage.setItem('vortex_apps', JSON.stringify(savedApps));
+            renderApps();
         }
     }
 
-    megjelenitEbresztok();
-
-    // Pontos óra + felső idősáv (500 ms-os ellenőrzéssel)
-    function frissitOra() {
-        const most = new Date();
-        const idoSzoveg = most.toLocaleTimeString('hu-HU', { hour12: false });
-        const datumSzoveg = most.toLocaleDateString('hu-HU', {
-            year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
-        });
-        document.getElementById('pontosIdo').textContent = idoSzoveg;
-        document.getElementById('pontosDatum').textContent = datumSzoveg;
-        document.getElementById('felettiIdo').textContent = idoSzoveg;
-        document.getElementById('felettiDatum').textContent = most.toLocaleDateString('hu-HU', {
-            month: 'short', day: 'numeric', weekday: 'short'
-        });
-        ellenorizEbresztok(most);
-    }
-    frissitOra();
-    setInterval(frissitOra, 500);
-
-    // Stopper
-    let stopperFuto = false;
-    let stopperKezdet = 0;
-    let elteltMs = 0;
-    let stopperTimer = null;
-    let korok = [];
-
-    function formazStopper(ms) {
-        const osszMasodperc = Math.floor(ms / 1000);
-        const tized = Math.floor((ms % 1000) / 100);
-        const perc = Math.floor(osszMasodperc / 60);
-        const mp = osszMasodperc % 60;
-        return `${String(perc).padStart(2, '0')}:${String(mp).padStart(2, '0')}.${tized}`;
+    function loadTemplate(type) {
+        if (type === 'gepjarmu') {
+            document.getElementById('appName').value = 'Gépjármű Napló v40';
+            document.getElementById('pkgId').value = 'hu.gepjarmu.naplo';
+            setPresetLogo('🚗', '#16a34a', null);
+            document.getElementById('codeInput').value = `<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Gépjármű Napló v40</title><style>body{font-family:sans-serif;background:#f0f2f5;padding:10px;margin:0;}.box{background:#fff;padding:14px;border-radius:10px;max-width:600px;margin:auto;}input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border-radius:8px;border:1px solid #ccc;}button{background:#007bff;color:#fff;font-weight:bold;border:none;}</style></head><body><div class="box"><h2>Gépjármű Napló v40</h2><input id="rsz" placeholder="RENDSZÁM..." oninput="find()"><div id="res"></div><input id="ceg" placeholder="Cég"><input id="nev" placeholder="Sofőr név"><button onclick="saveCar()">Mentés / Átírás</button><ul id="list"></ul></div><script>let cars=JSON.parse(localStorage.getItem('v40_cars')||'{"267SER":{"ceg":"Zala Elektro","nev":"N"}}');function find(){let k=rsz.value.replace(/[-\\s]/g,'').toUpperCase();let c=cars[k];res.innerHTML=c?'<b>'+k+'</b>: '+c.ceg+' – '+c.nev:'';if(c){ceg.value=c.ceg;nev.value=c.nev;}}function saveCar(){let k=rsz.value.replace(/[-\\s]/g,'').toUpperCase();if(!k||!ceg.value||!nev.value)return;cars[k]={ceg:ceg.value.trim(),nev:nev.value.trim()};localStorage.setItem('v40_cars',JSON.stringify(cars));find();render();}function render(){list.innerHTML=Object.entries(cars).map(([k,v])=>'<li><b>'+k+'</b>: '+v.ceg+' ('+v.nev+')</li>').join('');}render();<\/script></body></html>`;
+        } else if (type === 'webview') {
+            openBuilder('website');
+            return;
+        } else if (type === 'todo') {
+            document.getElementById('appName').value = 'Teendők';
+            document.getElementById('pkgId').value = 'hu.sajat.teendok';
+            document.getElementById('codeInput').value = `<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:sans-serif;padding:15px;background:#f4f4f5;}li{background:white;padding:10px;margin:6px 0;border-radius:8px;}</style></head><body><h2>Teendőlista</h2><input id="t" style="width:70%;padding:10px;"><button style="width:25%;padding:10px;" onclick="add()">+</button><ul id="u"></ul><script>let a=JSON.parse(localStorage.getItem('t')||'[]');function r(){u.innerHTML=a.map((x,i)=>'<li onclick="a.splice('+i+',1);s()">'+x+'</li>').join('');}function s(){localStorage.setItem('t',JSON.stringify(a));r();}function add(){if(t.value){a.push(t.value);t.value='';s();}}r();<\/script></body></html>`;
+        }
+        updateDefaultLogoText();
+        switchTab('home');
     }
 
-    function frissitStopper() {
-        const aktualis = stopperFuto ? elteltMs + (Date.now() - stopperKezdet) : elteltMs;
-        document.getElementById('stopperKijelzo').textContent = formazStopper(aktualis);
+    function saveSettings() {
+        localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
+        localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
+        localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
+        saveDevName();
+        updateGhChip();
+        alert('✅ GitHub Build Motor és fejlesztői beállítások elmentve!');
     }
 
-    function stopperInditAllit() {
-        const btn = document.getElementById('stopperStartBtn');
-        if (!stopperFuto) {
-            stopperFuto = true;
-            stopperKezdet = Date.now();
-            btn.textContent = 'Szünet';
-            btn.className = 'action stop';
-            stopperTimer = setInterval(frissitStopper, 100);
-        } else {
-            elteltMs += Date.now() - stopperKezdet;
-            stopperFuto = false;
-            clearInterval(stopperTimer);
-            btn.textContent = 'Folytatás';
-            btn.className = 'action start';
-            frissitStopper();
+    function saveAiKey() {
+        localStorage.setItem('geminiKey', document.getElementById('geminiKey').value.trim());
+        alert('✅ Gemini API kulcs elmentve!');
+    }
+
+    async function runAiGenerate() {
+        const key = document.getElementById('geminiKey').value.trim();
+        const prompt = document.getElementById('aiPrompt').value.trim();
+        const st = document.getElementById('aiStatus');
+        if (!key) return alert('Előbb add meg a Gemini API kulcsodat!');
+        if (!prompt) return alert('Írd le, mit készítsen az AI!');
+
+        st.style.display = 'block';
+        st.classList.remove('error');
+        st.textContent = '⏳ AI kód generálása folyamatban...';
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: "Írj egyetlen, teljes, mobilbarát HTML5 fájlt (beágyazott CSS-sel és JavaScripttel), magyarázat nélkül, csak a tiszta HTML kódot add vissza a következő kérésre: " + prompt }] }]
+                })
+            });
+            const data = await res.json();
+            let text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            text = text.replace(/^```html\s*/i, '').replace(/```\s*$/, '').trim();
+            if (!text) throw new Error('Nem érkezett kód.');
+            document.getElementById('codeInput').value = text;
+            st.textContent = '✅ Kész! A generált kód bekerült a Home szerkesztőbe.';
+            setTimeout(() => switchTab('home'), 900);
+        } catch (err) {
+            st.classList.add('error');
+            st.textContent = '❌ Hiba: ' + (err.message || String(err));
         }
     }
 
-    function korIdo() {
-        const aktualis = stopperFuto ? elteltMs + (Date.now() - stopperKezdet) : elteltMs;
-        if (aktualis <= 0) return;
-        korok.unshift({ szam: korok.length + 1, ido: formazStopper(aktualis) });
-        megjelenitKorok();
+    function toBase64(str) {
+        const bytes = new TextEncoder().encode(String(str));
+        let bin = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(bin);
     }
 
-    function megjelenitKorok() {
-        document.getElementById('korLista').innerHTML = korok
-            .map(k => `<div class="lap-row"><span>#${k.szam}. kör</span><strong>${k.ido}</strong></div>`)
-            .join('');
+    async function ghApiJson(url, token, options = {}) {
+        const res = await fetch(url, {
+            ...options,
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json',
+                'X-GitHub-Api-Version': '2022-11-28',
+                ...(options.headers || {})
+            }
+        });
+        const raw = await res.text();
+        let data = null;
+        try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
+        if (!res.ok) {
+            const msg = data?.message || raw || 'Ismeretlen GitHub API hiba';
+            const doc = data?.documentation_url ? `\nDocs: ${data.documentation_url}` : '';
+            throw new Error(`HTTP ${res.status} @ ${url}\nGitHub üzenet: ${msg}${doc}`);
+        }
+        return data;
     }
 
-    function stopperNullaz() {
-        stopperFuto = false;
-        clearInterval(stopperTimer);
-        elteltMs = 0;
-        korok = [];
-        document.getElementById('stopperStartBtn').textContent = 'Indítás';
-        document.getElementById('stopperStartBtn').className = 'action start';
-        document.getElementById('korLista').innerHTML = '';
-        frissitStopper();
-    }
+    async function buildApkNow() {
+        saveProjectLocally();
+        const user = localStorage.getItem('ghUser')?.trim();
+        const repo = (localStorage.getItem('ghRepo') || 'apk-gyar').trim();
+        const token = localStorage.getItem('ghToken')?.trim();
+        const appName = document.getElementById('appName').value.trim() || 'Sajat App';
+        const pkgId = document.getElementById('pkgId').value.trim() || 'com.vortexapp.app';
+        const developer = getDevName();
+        const buildFormat = document.getElementById('buildType')?.value || 'apk';
+        const compiledCode = compileEnhancedHtml();
 
-    // Visszaszámláló
-    let alapMp = 5 * 60;
-    let hatralevoMp = alapMp;
-    let idozitoFuto = false;
-    let idozitoTimer = null;
+        if (!user || !token) {
+            setBuildStatusBox(
+                '⚠️ HIBA [0/3 Beállítás]: Nincs csatlakoztatva a GitHub Build Motor!\n' +
+                'Nyisd meg a Settings fület, és add meg a GitHub felhasználóneved + tokened (repo és workflow jogosultsággal).',
+                true
+            );
+            return;
+        }
+        if (!compiledCode) {
+            setBuildStatusBox('❌ HIBA [0/3 Forráskód]: Üres a Forráskód mező, nincs mit csomagolni.', true);
+            return;
+        }
 
-    function frissitIdozito() {
-        const p = Math.floor(hatralevoMp / 60);
-        const mp = hatralevoMp % 60;
-        document.getElementById('idozitoKijelzo').textContent =
-            `${String(p).padStart(2, '0')}:${String(mp).padStart(2, '0')}`;
-    }
+        let step = '0/3 Előkészítés';
+        try {
+            step = '1/3 www/index.html feltöltése';
+            setBuildStatusBox(`⏳ ${step} (${user}/${repo})...`, false);
+            let sha = null;
+            try {
+                const existing = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, token);
+                sha = existing?.sha || null;
+            } catch (err) {
+                if (!String(err.message).startsWith('HTTP 404 ')) throw err;
+            }
 
-    function beallitIdozito(percek) {
-        if (isNaN(percek) || percek < 0) return;
-        idozitoFuto = false;
-        clearInterval(idozitoTimer);
-        document.getElementById('idozitoStartBtn').textContent = 'Indítás';
-        document.getElementById('idozitoStartBtn').className = 'action start';
-        document.getElementById('percInput').value = percek;
-        alapMp = percek * 60;
-        hatralevoMp = alapMp;
-        frissitIdozito();
-    }
+            const body = { message: `Vortex Build: ${appName} (${developer})`, content: toBase64(compiledCode) };
+            if (sha) body.sha = sha;
+            await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, token, {
+                method: 'PUT',
+                body: JSON.stringify(body)
+            });
 
-    function idozitoInditAllit() {
-        feloldAudio();
-        const btn = document.getElementById('idozitoStartBtn');
-        if (!idozitoFuto) {
-            if (hatralevoMp <= 0) hatralevoMp = alapMp || 60;
-            idozitoFuto = true;
-            btn.textContent = 'Szünet';
-            btn.className = 'action stop';
-            idozitoTimer = setInterval(() => {
-                if (hatralevoMp > 0) {
-                    hatralevoMp -= 1;
-                    frissitIdozito();
-                } else {
-                    idozitoFuto = false;
-                    clearInterval(idozitoTimer);
-                    btn.textContent = 'Indítás';
-                    btn.className = 'action start';
-                    inditFolyamatosCsengest('IDŐZÍTŐ LEJÁRT!', false);
+            step = '1.5/3 www/vortex-config.json feltöltése';
+            setBuildStatusBox(`⏳ ${step}...`, false);
+            const cfgContent = JSON.stringify({ appName, pkgId, developer, buildFormat, ...collectWizardConfig() }, null, 2);
+            let cfgSha = null;
+            try {
+                const cfgExisting = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/vortex-config.json`, token);
+                cfgSha = cfgExisting?.sha || null;
+            } catch (err) {
+                if (!String(err.message).startsWith('HTTP 404 ')) throw err;
+            }
+            const cfgBody = { message: `Config: ${appName}`, content: toBase64(cfgContent) };
+            if (cfgSha) cfgBody.sha = cfgSha;
+            await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/vortex-config.json`, token, {
+                method: 'PUT',
+                body: JSON.stringify(cfgBody)
+            });
+
+            if (currentLogo.imageData && currentLogo.imageData.startsWith('data:image/')) {
+                step = '1.8/3 www/icon.png feltöltése';
+                setBuildStatusBox(`⏳ ${step}...`, false);
+                const base64Img = currentLogo.imageData.split(',')[1];
+                let iconSha = null;
+                try {
+                    const iconExisting = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/icon.png`, token);
+                    iconSha = iconExisting?.sha || null;
+                } catch (err) {
+                    if (!String(err.message).startsWith('HTTP 404 ')) throw err;
                 }
-            }, 1000);
-        } else {
-            idozitoFuto = false;
-            clearInterval(idozitoTimer);
-            btn.textContent = 'Folytatás';
-            btn.className = 'action start';
+                const iconBody = { message: `App icon: ${appName}`, content: base64Img };
+                if (iconSha) iconBody.sha = iconSha;
+                await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/icon.png`, token, {
+                    method: 'PUT',
+                    body: JSON.stringify(iconBody)
+                });
+            }
+
+            step = '2/3 Workflow (build-apk.yml) indítása';
+            setBuildStatusBox(`⚙️ ${step}...`, false);
+            await ghApiJson(`https://api.github.com/repos/${user}/${repo}/actions/workflows/build-apk.yml/dispatches`, token, {
+                method: 'POST',
+                body: JSON.stringify({
+                    ref: 'main',
+                    inputs: { app_name: appName, package_id: pkgId, build_format: buildFormat }
+                })
+            });
+
+            step = '3/3 Futás állapotának lekérése';
+            await new Promise(r => setTimeout(r, 2500));
+            const runsRes = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/actions/workflows/build-apk.yml/runs?per_page=1`, token);
+            const run = runsRes?.workflow_runs?.[0];
+            const isFailed = run?.conclusion === 'failure';
+
+            setBuildStatusBox(
+                `${isFailed ? '❌' : '✅'} 3/3 Workflow állapot: ${run?.status ?? '?'} | Conclusion: ${run?.conclusion ?? 'running'}\n` +
+                `Fejlesztő: ${developer}\n` +
+                `Run: #${run?.run_number ?? '?'} (${user}/${repo})\n` +
+                (run?.html_url ? `Link: ${run.html_url}` : ''),
+                isFailed
+            );
+        } catch (e) {
+            setBuildStatusBox(
+                `❌ HIBA a(z) "${step}" lépésnél:\n${e.message || String(e)}`,
+                true
+            );
         }
     }
 
-    function idozitoNullaz() {
-        idozitoFuto = false;
-        clearInterval(idozitoTimer);
-        hatralevoMp = alapMp;
-        document.getElementById('idozitoStartBtn').textContent = 'Indítás';
-        document.getElementById('idozitoStartBtn').className = 'action start';
-        frissitIdozito();
+    function exportAllBackup() {
+        const dump = JSON.stringify({
+            developer: getDevName(),
+            apps: savedApps,
+            ghUser: localStorage.getItem('ghUser'),
+            ghRepo: localStorage.getItem('ghRepo')
+        });
+        const blob = new Blob([dump], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'vortex_mentes.json';
+        a.click();
     }
 
-    frissitIdozito();
+    function importAllBackup(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+            const data = JSON.parse(ev.target.result);
+            if (data.developer) {
+                document.getElementById('devNameBox').value = data.developer;
+                saveDevName();
+            }
+            if (data.apps) {
+                savedApps = data.apps;
+                localStorage.setItem('vortex_apps', JSON.stringify(savedApps));
+                alert('✅ Projektek, fejlesztő és logók visszaállítva!');
+            }
+        };
+        r.readAsText(f);
+    }
 </script>
 </body>
 </html>
