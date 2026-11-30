@@ -4,33 +4,164 @@ on:
   push:
     branches: [ "main", "master" ]
   workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Alkalmazas neve"
+        required: false
+        default: "Vortex App"
+      package_id:
+        description: "Csomag azonosito"
+        required: false
+        default: "com.vortexapp.app"
+      build_format:
+        description: "Formatum (apk vagy aab)"
+        required: false
+        default: "apk"
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Repository letöltése
+      - name: Repository letoltese
         uses: actions/checkout@v4
 
-      - name: Node.js beállítása
-        uses: actions/setup-node@v4
+      - name: Java 17 beallitasa
+        uses: actions/setup-java@v4
         with:
-          node-version: '18'
+          distribution: "temurin"
+          java-version: "17"
 
-      - name: Függőségek telepítése és APK építés
+      - name: Android SDK beallitasa
+        uses: android-actions/setup-android@v3
+
+      - name: WebView Android projekt letrehozasa es APK epites
         run: |
-          echo "Vortex Studio Build folyamat indul..."
-          if [ -f "package.json" ]; then
-            npm install
-          fi
-          echo "Build sikeresen lefutott."
+          APP_NAME="${{ github.event.inputs.app_name || 'Vortex App' }}"
+          PKG_ID="${{ github.event.inputs.package_id || 'com.vortexapp.app' }}"
+          PKG_SAFE=$(echo "$PKG_ID" | tr -cd 'a-z0-9._' | grep -E '\.' || echo "com.vortexapp.app")
 
-      - name: Eredmények mentése
+          mkdir -p android/app/src/main/java/com/vortex/app
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/values
+          mkdir -p android/app/src/main/assets
+
+          if [ -d "www" ]; then
+            cp -r www/* android/app/src/main/assets/
+          fi
+
+          cat << 'EOF' > android/settings.gradle
+          rootProject.name = "VortexApp"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > android/build.gradle
+          buildscript {
+            repositories {
+              google()
+              mavenCentral()
+            }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.5.2'
+            }
+          }
+          allprojects {
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
+
+          cat << EOF > android/app/build.gradle
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace "${PKG_SAFE}"
+            compileSdk 34
+
+            defaultConfig {
+              applicationId "${PKG_SAFE}"
+              minSdk 24
+              targetSdk 34
+              versionCode 1
+              versionName "1.0.0"
+            }
+
+            buildTypes {
+              release {
+                minifyEnabled false
+              }
+              debug {
+              }
+            }
+          }
+          EOF
+
+          cat << EOF > android/app/src/main/res/values/strings.xml
+          <resources>
+            <string name="app_name">${APP_NAME}</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <WebView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/webview"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent" />
+          EOF
+
+          cat << 'EOF' > android/app/src/main/java/com/vortex/app/MainActivity.java
+          package com.vortex.app;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              setContentView(R.layout.activity_main);
+              WebView webView = findViewById(R.id.webview);
+              WebSettings settings = webView.getSettings();
+              settings.setJavaScriptEnabled(true);
+              settings.setDomStorageEnabled(true);
+              webView.setWebViewClient(new WebViewClient());
+              webView.loadUrl("file:///android_asset/index.html");
+            }
+          }
+          EOF
+
+          cat << 'EOF' > android/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <application
+                android:label="@string/app_name"
+                android:usesCleartextTraffic="true">
+              <activity
+                  android:name=".MainActivity"
+                  android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cd android
+          gradle wrapper --gradle-version 8.7
+          ./gradlew assembleDebug
+
+      - name: APK feltoltese Artifactkent
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: |
-            *.apk
-            dist/
-            build/
+          name: vortex-apk
+          path: android/app/build/outputs/apk/debug/*.apk
