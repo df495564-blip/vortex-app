@@ -1,0 +1,57 @@
+{
+  "appName": "Gépjármű Napló",
+  "pkgId": "hu.sajat.gepjarmunaplo",
+  "buildFormat": "apk",
+  "display": {
+    "accent": "#3b82f6",
+    "status": "#ffffff",
+    "nav": "#8b5cf6",
+    "bg": "#ffffff",
+    "darkBg": false,
+    "orientation": "system"
+  },
+  "splash": {
+    "enabled": true,
+    "logoSize": "96",
+    "corner": "24",
+    "tagline": "",
+    "loader": "none",
+    "time": 1
+  },
+  "menus": {
+    "toolbar": false,
+    "title": "",
+    "tbColor": "#3b82f6",
+    "back": true,
+    "refresh": true,
+    "home": true,
+    "share": true,
+    "bottomTabs": [],
+    "drawer": true,
+    "drawerTitle": "",
+    "drawerSub": ""
+  },
+  "webview": {
+    "pull": true,
+    "hideScroll": false,
+    "zoom": false,
+    "extLinks": "browser",
+    "backTwice": true,
+    "edgeSwipe": false,
+    "mixed": "compatible",
+    "backHistory": true,
+    "httpBridge": true,
+    "timeout": 25
+  },
+  "permissions": {
+    "askFirst": false,
+    "internet": true,
+    "camera": false,
+    "mic": false,
+    "location": false,
+    "approxLoc": false,
+    "vibrate": true,
+    "notify": false,
+    "alarm": false
+  }
+}
