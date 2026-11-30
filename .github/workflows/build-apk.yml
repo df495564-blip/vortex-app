@@ -35,7 +35,7 @@ jobs:
       - name: Android SDK beallitasa
         uses: android-actions/setup-android@v3
 
-      - name: Android SDK licencek elfogadasa
+      - name: SDK licencek elfogadasa
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -177,7 +177,7 @@ jobs:
                   android:exported="true">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
+                  <category android:name="android.intent.action.LAUNCHER" />
                 </intent-filter>
               </activity>
             </application>
@@ -193,5 +193,6 @@ jobs:
         with:
           name: vortex-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
 
 
