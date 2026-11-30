@@ -4,218 +4,131 @@ on:
   workflow_dispatch:
     inputs:
       app_name:
-        description: "Alkalmazas neve"
+        description: 'Alkalmazás neve'
         required: false
-        default: "Vortex App"
+        default: 'Vortex App'
       package_id:
-        description: "Csomag azonosito"
+        description: 'Csomag azonosító'
         required: false
-        default: "com.vortexapp.app"
+        default: 'hu.sajat.vortexapp'
       build_format:
-        description: "Formatum"
+        description: 'Kimeneti formátum (apk vagy aab)'
         required: false
-        default: "apk"
+        default: 'apk'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Repository letoltese
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Java 17 beallitasa
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
-      - name: Android SDK beallitasa
-        uses: android-actions/setup-android@v3
-
-      - name: SDK licencek elfogadasa
-        id: licenses
-        run: |
-          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
-          fi
-          mkdir -p "$SDK_ROOT/licenses"
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
-
-      - name: Android projekt osszeallitasa es APK forditas
-        id: build_apk
+      - name: Validate inputs and web source
+        id: meta
+        shell: bash
         run: |
           set -e
-          RAW_NAME="${{ github.event.inputs.app_name || 'Vortex App' }}"
-          APP_NAME=$(echo "$RAW_NAME" | tr -d '"<>&')
-          RAW_PKG="${{ github.event.inputs.package_id || 'com.vortexapp.app' }}"
-          PKG_SAFE=$(echo "$RAW_PKG" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9._')
-          if [[ "$PKG_SAFE" != *.* ]]; then
-            PKG_SAFE="com.vortexapp.app"
+          APP_NAME="${{ inputs.app_name }}"
+          PKG_ID="${{ inputs.package_id }}"
+          BUILD_FMT="${{ inputs.build_format }}"
+
+          if [ -f "www/vortex-config.json" ]; then
+            echo "Found www/vortex-config.json"
+            cat www/vortex-config.json
           fi
 
-          mkdir -p android/app/src/main/java/com/vortex/app
-          mkdir -p android/app/src/main/res/layout
-          mkdir -p android/app/src/main/res/values
-          mkdir -p android/app/src/main/assets
+          if [ ! -f "www/index.html" ]; then
+            echo "ERROR: www/index.html missing. Upload from Vortex Studio first."
+            exit 1
+          fi
 
-          if [ -f "www/index.html" ]; then
-            cp -r www/* android/app/src/main/assets/
+          if [[ ! "$PKG_ID" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]]; then
+            echo "ERROR: Invalid package_id '$PKG_ID'. Use lowercase letters, numbers and dots (e.g. hu.sajat.app)."
+            exit 1
+          fi
+
+          case "$BUILD_FMT" in
+            apk|aab) ;;
+            *) echo "ERROR: Unsupported build_format '$BUILD_FMT' (use apk or aab)."; exit 1 ;;
+          esac
+
+          echo "app_name=$APP_NAME" >> "$GITHUB_OUTPUT"
+          echo "package_id=$PKG_ID" >> "$GITHUB_OUTPUT"
+          echo "build_format=$BUILD_FMT" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js and JDK 17
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Capacitor Android project if missing
+        shell: bash
+        run: |
+          set -e
+          APP_NAME="${{ steps.meta.outputs.app_name }}"
+          PKG_ID="${{ steps.meta.outputs.package_id }}"
+
+          if [ ! -f "package.json" ]; then
+            npm init -y >/dev/null 2>&1
+            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+            npx cap init "$APP_NAME" "$PKG_ID" --web-dir www
+            npx cap add android
           else
-            echo "<h1>Hianyzik a www/index.html</h1>" > android/app/src/main/assets/index.html
+            npm install --no-audit --no-fund
+            if [ ! -d "android" ]; then
+              npx cap add android
+            fi
           fi
 
-          cat << 'EOF' > android/settings.gradle
-          rootProject.name = "VortexApp"
-          include ':app'
-          EOF
+          if [ -f "www/icon.png" ] && [ -d "android/app/src/main/res" ]; then
+            if command -v convert >/dev/null 2>&1; then
+              for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+                mkdir -p "android/app/src/main/res/$d"
+                convert "www/icon.png" -resize 192x192 "android/app/src/main/res/$d/ic_launcher.png" || true
+                convert "www/icon.png" -resize 192x192 "android/app/src/main/res/$d/ic_launcher_round.png" || true
+              done
+            fi
+          fi
 
-          cat << 'EOF' > android/build.gradle
-          buildscript {
-            repositories {
-              google()
-              mavenCentral()
-            }
-            dependencies {
-              classpath 'com.android.tools.build:gradle:8.5.2'
-            }
-          }
-          allprojects {
-            repositories {
-              google()
-              mavenCentral()
-            }
-          }
-          EOF
+          npx cap sync android
 
-          cat << EOF > android/app/build.gradle
-          plugins {
-            id 'com.android.application'
-          }
-          android {
-            namespace "${PKG_SAFE}"
-            compileSdk 34
-
-            defaultConfig {
-              applicationId "${PKG_SAFE}"
-              minSdk 24
-              targetSdk 34
-              versionCode 1
-              versionName "1.0.0"
-            }
-
-            buildTypes {
-              debug {
-                debuggable true
-              }
-            }
-          }
-          EOF
-
-          cat << EOF > android/app/src/main/res/values/strings.xml
-          <resources>
-            <string name="app_name">${APP_NAME}</string>
-          </resources>
-          EOF
-
-          cat << 'EOF' > android/app/src/main/res/layout/activity_main.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <WebView xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/webview"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent" />
-          EOF
-
-          cat << 'EOF' > android/app/src/main/java/com/vortex/app/MainActivity.java
-          package com.vortex.app;
-
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-            private WebView webView;
-
-            @Override
-            protected void onCreate(Bundle savedInstanceState) {
-              super.onCreate(savedInstanceState);
-              setContentView(R.layout.activity_main);
-              webView = findViewById(R.id.webview);
-              WebSettings settings = webView.getSettings();
-              settings.setJavaScriptEnabled(true);
-              settings.setDomStorageEnabled(true);
-              settings.setAllowFileAccess(true);
-              webView.setWebViewClient(new WebViewClient());
-              webView.setWebChromeClient(new WebChromeClient());
-              webView.loadUrl("file:///android_asset/index.html");
-            }
-
-            @Override
-            public void onBackPressed() {
-              if (webView != null && webView.canGoBack()) {
-                webView.goBack();
-              } else {
-                super.onBackPressed();
-              }
-            }
-          }
-          EOF
-
-          cat << 'EOF' > android/app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <uses-permission android:name="android.permission.INTERNET" />
-            <application
-                android:label="@string/app_name"
-                android:usesCleartextTraffic="true">
-              <activity
-                  android:name=".MainActivity"
-                  android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-                </intent-filter>
-              </activity>
-            </application>
-          </manifest>
-          EOF
-
+      - name: Build APK or AAB
+        shell: bash
+        run: |
+          set -e
+          BUILD_FMT="${{ steps.meta.outputs.build_format }}"
           cd android
-          gradle wrapper --gradle-version 8.7
-          ./gradlew assembleDebug
+          chmod +x ./gradlew
+          if [ "$BUILD_FMT" = "aab" ]; then
+            ./gradlew bundleRelease --stacktrace
+          else
+            ./gradlew assembleDebug --stacktrace
+          fi
 
-      - name: Kesz APK feltoltese
-        if: success()
+      - name: Collect build outputs
+        shell: bash
+        run: |
+          mkdir -p dist-artifact
+          find android -type f \( -name "*.apk" -o -name "*.aab" \) ! -path "*/intermediates/*" -exec cp {} dist-artifact/ \;
+          ls -la dist-artifact/
+          test "$(ls -A dist-artifact)" || (echo "ERROR: No APK or AAB generated" && exit 1)
+
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: vortex-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist-artifact/*
 
-      - name: Hibaosszesito kiirasa a Summary oldalra
-        if: failure()
-        run: |
-          {
-            echo "## Build hibaosszesito"
-            echo "- Licenclepes allapota: ${{ steps.licenses.outcome }}"
-            echo "- APK epites allapota: ${{ steps.build_apk.outcome }}"
-            if [ -f "www/index.html" ]; then
-              echo "- www/index.html: megvan"
-            else
-              echo "- www/index.html: HIANYZIK"
-            fi
-            if [ -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
-              echo "- app-debug.apk: elkeszult"
-            else
-              echo "- app-debug.apk: NEM keszult el"
-            fi
-            echo ""
-            echo "Nyisd meg a **build** job naplojat a legelso piros sorert."
-          } >> "$GITHUB_STEP_SUMMARY"
+
+            
 
 
 
