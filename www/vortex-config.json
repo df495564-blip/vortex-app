@@ -1,14 +1,14 @@
 {
-  "appName": "Fules",
-  "pkgId": "Fulrs",
+  "appName": "Gépjármű Napló",
+  "pkgId": "hu.sajat.gepjarmunaplo",
   "buildFormat": "apk",
-  "language": "kotlin",
-  "sourcePath": "src/main/kotlin/Fulrs/BleCharacteristicEvent.kt",
-  "kotlinMainActivity": "BleCharacteristicEvent",
+  "language": "html",
+  "sourcePath": "www/index.html",
+  "kotlinMainActivity": "GepjarmunaploActivity",
   "display": {
-    "accent": "#0000ff",
+    "accent": "#ff0000",
     "status": "#ffffff",
-    "nav": "#ff0000",
+    "nav": "#00ff00",
     "bg": "#ffffff",
     "darkBg": false,
     "orientation": "system"
