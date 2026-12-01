@@ -1,6 +1,6 @@
 {
-  "appName": "Gépjármű Napló",
-  "pkgId": "hu.sajat.gepjarmunaplo",
+  "appName": "Mese naplo",
+  "pkgId": "Mese app",
   "buildFormat": "apk",
   "display": {
     "accent": "#3b82f6",
