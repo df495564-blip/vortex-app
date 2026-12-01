@@ -1,14 +1,14 @@
 {
-  "appName": "Bloutusz tulbox",
-  "pkgId": "Bloutusz app",
+  "appName": "Fules",
+  "pkgId": "Fulrs",
   "buildFormat": "apk",
   "language": "kotlin",
-  "sourcePath": "src/main/kotlin/Bloutusz app/BleCharacteristicEvent.kt",
+  "sourcePath": "src/main/kotlin/Fulrs/BleCharacteristicEvent.kt",
   "kotlinMainActivity": "BleCharacteristicEvent",
   "display": {
-    "accent": "#ff0000",
+    "accent": "#0000ff",
     "status": "#ffffff",
-    "nav": "#00ff00",
+    "nav": "#ff0000",
     "bg": "#ffffff",
     "darkBg": false,
     "orientation": "system"
