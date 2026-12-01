@@ -1,6 +1,6 @@
 {
-  "appName": "NexaKotlin App",
-  "pkgId": "hu.nexaforge.kotlinapp",
+  "appName": "Gépjármű Napló",
+  "pkgId": "hu.sajat.gepjarmunaplo",
   "buildFormat": "apk",
   "sourceLang": "kotlin",
   "display": {
