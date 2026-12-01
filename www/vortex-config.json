@@ -1,6 +1,6 @@
 {
-  "appName": "Java script",
-  "pkgId": "com.vortexapp.app",
+  "appName": "Gépjármű Napló",
+  "pkgId": "hu.sajat.gepjarmunaplo",
   "buildFormat": "apk",
   "display": {
     "accent": "#3b82f6",
