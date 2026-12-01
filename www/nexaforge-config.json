@@ -1,8 +1,8 @@
 {
-  "appName": "Gépjármű Napló",
-  "pkgId": "hu.sajat.gepjarmunaplo",
+  "appName": "nexabuild",
+  "pkgId": "hu.nexaforge.nexabuild",
   "buildFormat": "apk",
-  "sourceLang": "kotlin",
+  "sourceLang": "html",
   "display": {
     "accent": "#0284c7",
     "status": "#ffffff",
