@@ -15,6 +15,10 @@ on:
         description: 'Kimeneti formátum (apk vagy aab)'
         required: false
         default: 'apk'
+      source_language:
+        description: 'Forrás nyelv'
+        required: false
+        default: 'hu'
 
 jobs:
   build:
@@ -32,6 +36,9 @@ jobs:
 
           APP_NAME="${{ inputs.app_name }}"
           [ -z "$APP_NAME" ] && APP_NAME="Vortex App"
+
+          SOURCE_LANG="${{ inputs.source_language }}"
+          [ -z "$SOURCE_LANG" ] && SOURCE_LANG="hu"
 
           RAW_PKG=$(echo "${{ inputs.package_id }}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._]+/./g; s/\.+/./g; s/^\.|\.$//g')
           [[ "$RAW_PKG" != *.* ]] && RAW_PKG="hu.sajat.${RAW_PKG:-vortexapp}"
@@ -51,7 +58,8 @@ jobs:
           echo "app_name=$APP_NAME" >> "$GITHUB_OUTPUT"
           echo "package_id=$SAFE_PKG" >> "$GITHUB_OUTPUT"
           echo "build_format=$BUILD_FMT" >> "$GITHUB_OUTPUT"
-          echo "Hasznalt package_id: $SAFE_PKG | formatum: $BUILD_FMT"
+          echo "source_language=$SOURCE_LANG" >> "$GITHUB_OUTPUT"
+          echo "Hasznalt package_id: $SAFE_PKG | formatum: $BUILD_FMT | nyelv: $SOURCE_LANG"
 
       - name: Setup Node, Java 17 and Android SDK
         run: |
@@ -93,6 +101,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vortex-apk
+          if-no-files-found: warn
           path: |
             build-work/android/app/build/outputs/**/*.apk
             build-work/android/app/build/outputs/**/*.aab
