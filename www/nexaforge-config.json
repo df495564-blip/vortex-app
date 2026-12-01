@@ -1,0 +1,58 @@
+{
+  "appName": "NexaKotlin App",
+  "pkgId": "hu.nexaforge.kotlinapp",
+  "buildFormat": "apk",
+  "sourceLang": "kotlin",
+  "display": {
+    "accent": "#0284c7",
+    "status": "#ffffff",
+    "nav": "#0d9488",
+    "bg": "#ffffff",
+    "darkBg": false,
+    "orientation": "system"
+  },
+  "splash": {
+    "enabled": true,
+    "logoSize": "96",
+    "corner": "24",
+    "tagline": "",
+    "loader": "none",
+    "time": 1
+  },
+  "menus": {
+    "toolbar": false,
+    "title": "",
+    "tbColor": "#0284c7",
+    "back": true,
+    "refresh": true,
+    "home": true,
+    "share": true,
+    "bottomTabs": [],
+    "drawer": true,
+    "drawerTitle": "",
+    "drawerSub": ""
+  },
+  "webview": {
+    "pull": true,
+    "hideScroll": false,
+    "zoom": false,
+    "extLinks": "browser",
+    "backTwice": true,
+    "edgeSwipe": false,
+    "mixed": "compatible",
+    "backHistory": true,
+    "httpBridge": true,
+    "timeout": 25
+  },
+  "permissions": {
+    "askFirst": false,
+    "internet": true,
+    "camera": false,
+    "mic": false,
+    "location": false,
+    "approxLoc": false,
+    "vibrate": true,
+    "notify": false,
+    "alarm": false
+  }
+}
