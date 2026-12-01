@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Vortex Studio</title>
+    <title>Vortex Hex Runner</title>
     <style>
         :root {
-            --bg: #f8f5f2;
+            --bg: #eef2f6;
             --card: #ffffff;
-            --text: #1c1917;
-            --muted: #78716c;
-            --border: #e7e5e4;
-            --accent: #d94e1f;
-            --green: #15803d;
-            --pill: #f5f5f4;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --accent: #0284c7;
+            --green: #0d9488;
+            --pill: #e2e8f0;
         }
         body.dark {
-            --bg: #121212;
-            --card: #1e1e1e;
-            --text: #f5f5f4;
-            --muted: #a8a29e;
-            --border: #2e2e2e;
-            --accent: #f97316;
-            --green: #22c55e;
-            --pill: #292524;
+            --bg: #090d16;
+            --card: #111827;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #1e293b;
+            --accent: #38bdf8;
+            --green: #2dd4bf;
+            --pill: #1e293b;
         }
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 0 0 85px 0; transition: 0.2s; }
@@ -58,14 +58,15 @@
 
         /* Hero Banner */
         .hero {
-            background: linear-gradient(135deg, #d94e1f 0%, #d94e1f 55%, #198754 55.5%, #198754 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #0284c7 62%, #0d9488 100%);
             color: white; border-radius: 18px; padding: 20px; margin-bottom: 18px;
+            box-shadow: 0 10px 24px rgba(2, 132, 199, 0.18);
         }
         .hero-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
         .hero h2 { margin: 0; font-size: 21px; line-height: 1.25; }
         .hero p { margin: 0 0 16px 0; font-size: 13px; opacity: 0.95; line-height: 1.4; }
         .quick-btn {
-            background: white; color: #5c1d0c; border: none; padding: 12px 20px;
+            background: #f8fafc; color: #0f172a; border: none; padding: 12px 20px;
             border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%;
             touch-action: manipulation;
         }
@@ -159,11 +160,11 @@
             border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 6px;
         }
         .logo-preview {
-            width: 60px; height: 60px; border-radius: 16px; background: #1e2028; color: white;
+            width: 60px; height: 60px; border-radius: 16px; background: #0284c7; color: white;
             display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 21px;
             overflow: hidden; flex-shrink: 0; border: 1px solid var(--border);
         }
-        .logo-preview img, .logo-preview svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
         .preset-logos { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
         .preset-btn {
             width: 38px; height: 38px; border-radius: 10px; border: 2px solid transparent;
@@ -178,11 +179,11 @@
             border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px;
         }
         .app-avatar {
-            width: 50px; height: 50px; border-radius: 14px; background: #1e2028; color: white;
+            width: 50px; height: 50px; border-radius: 14px; background: #3b82f6; color: white;
             display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
             flex-shrink: 0; overflow: hidden;
         }
-        .app-avatar img, .app-avatar svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .app-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .app-info { flex: 1; min-width: 0; }
         .app-title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .app-pkg { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -270,7 +271,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>GÉ</span></div>
+  <div id="vx-splash-logo"><span>JA</span></div>
   
   
   
@@ -284,14 +285,13 @@
 
     <div class="topbar">
         <div class="brand-wrap" onclick="switchTab('home')">
-            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vortex logó">
-                <rect x="4" y="4" width="56" height="56" rx="14" fill="#1e2028"/>
-                <circle cx="32" cy="32" r="18" stroke="#d9384e" stroke-width="4"/>
-                <path d="M18 28H46V36H18Z" fill="#c92a42"/>
-                <path d="M28 18H36V46H28Z" fill="#c92a42"/>
-                <polygon points="36,12 24,33 32,33 27,52 42,29 33,29" fill="#f5b027"/>
+            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vortex Hex logó">
+                <rect x="4" y="4" width="56" height="56" rx="16" fill="#0f172a"/>
+                <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" stroke="#2dd4bf" stroke-width="4" fill="#1e293b"/>
+                <path d="M23 24L32 41L41 24" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="32" cy="21" r="3.5" fill="#facc15"/>
             </svg>
-            <div class="brand">Vortex</div>
+            <div class="brand">Vortex Hex</div>
         </div>
         <div class="top-actions">
             <button type="button" class="pill-btn" onclick="openBuilder('code')">🛠️ Szerkesztő</button>
@@ -310,12 +310,11 @@
     <div id="tab-home" class="page active">
         <div class="hero">
             <div class="hero-top">
-                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
-                    <rect x="4" y="4" width="56" height="56" rx="14" fill="#1e2028" stroke="#ffffff" stroke-width="2"/>
-                    <circle cx="32" cy="32" r="18" stroke="#f5b027" stroke-width="3.5"/>
-                    <path d="M18 28H46V36H18Z" fill="#d9384e"/>
-                    <path d="M28 18H36V46H28Z" fill="#d9384e"/>
-                    <polygon points="36,12 24,33 32,33 27,52 42,29 33,29" fill="#facc15"/>
+                <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                    <rect x="3" y="3" width="58" height="58" rx="17" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                    <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" stroke="#2dd4bf" stroke-width="4" fill="#1e293b"/>
+                    <path d="M23 24L32 41L41 24" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="32" cy="21" r="3.5" fill="#facc15"/>
                 </svg>
                 <h2>Valódi Android appok HTML, CSS & JS kódból</h2>
             </div>
@@ -369,12 +368,12 @@
             <!-- STEP 1: ALAPOK & KÓD -->
             <div id="wstep-1" class="wizard-pane active">
                 <label>Alkalmazás neve</label>
-                <input type="text" id="appName" value="Mátrix Óra" oninput="updateDefaultLogoText()">
+                <input type="text" id="appName" value="Gépjármű Napló" oninput="updateDefaultLogoText()">
 
                 <div style="display:flex; gap:8px;">
                     <div style="flex:2;">
                         <label>Csomag azonosító (Package ID)</label>
-                        <input type="text" id="pkgId" value="hu.sajat.matrixora">
+                        <input type="text" id="pkgId" value="hu.sajat.gepjarmunaplo">
                     </div>
                     <div style="flex:1;">
                         <label>Verzió</label>
@@ -401,14 +400,14 @@
             <div id="wstep-2" class="wizard-pane">
                 <label>Alkalmazás saját logója (kép, emoji, monogram vagy PNG letöltés)</label>
                 <div class="logo-box">
-                    <div class="logo-preview" id="logoPreview"></div>
+                    <div class="logo-preview" id="logoPreview">GN</div>
                     <div style="flex:1;">
                         <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoFile(event)" style="padding:7px; font-size:12px;">
                         <div class="preset-logos">
-                            <button type="button" class="preset-btn selected" style="background:#1e2028;" onclick="setPresetLogo('custom', '#1e2028', this)">⚡</button>
-                            <button type="button" class="preset-btn" style="background:#0284c7;" onclick="setPresetLogo('auto', '#0284c7', this)">AB</button>
+                            <button type="button" class="preset-btn selected" style="background:#0284c7;" onclick="setPresetLogo('auto', '#0284c7', this)">AB</button>
                             <button type="button" class="preset-btn" style="background:#16a34a;" onclick="setPresetLogo('🚗', '#16a34a', this)">🚗</button>
-                            <button type="button" class="preset-btn" style="background:#7c3aed;" onclick="setPresetLogo('⏰', '#7c3aed', this)">⏰</button>
+                            <button type="button" class="preset-btn" style="background:#ea580c;" onclick="setPresetLogo('🌀', '#ea580c', this)">🌀</button>
+                            <button type="button" class="preset-btn" style="background:#7c3aed;" onclick="setPresetLogo('⚡', '#7c3aed', this)">⚡</button>
                             <button type="button" class="preset-btn" style="background:#dc2626;" onclick="setPresetLogo('🔥', '#dc2626', this)">🔥</button>
                             <button type="button" class="pill-btn" style="padding:6px 10px; font-size:11px;" onclick="downloadLogoPng()">🖼️ Logó PNG</button>
                         </div>
@@ -581,7 +580,7 @@
                         <div class="opt-title">Ask at first launch</div>
                         <div class="opt-sub">Kiválasztott engedélyek kérése első indításkor</div>
                     </div>
-                    <label class="switch"><input type="checkbox" id="permAskFirst" checked><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="permAskFirst"><span class="slider"></span></label>
                 </div>
                 <label class="perm-row"><input type="checkbox" id="permInternet" checked><div><div class="opt-title">Internet</div><div class="opt-sub">Online tartalmak, API-k és CDN-ek betöltése</div></div></label>
                 <label class="perm-row"><input type="checkbox" id="permCamera"><div><div class="opt-title">Camera</div><div class="opt-sub">Kamera előnézet és QR / vonalkód olvasó</div></div></label>
@@ -589,8 +588,8 @@
                 <label class="perm-row"><input type="checkbox" id="permLocation"><div><div class="opt-title">Location</div><div class="opt-sub">navigator.geolocation (GPS)</div></div></label>
                 <label class="perm-row"><input type="checkbox" id="permApproxLoc"><div><div class="opt-title">Approximate location only</div><div class="opt-sub">Város szintű helymeghatározás GPS nélkül</div></div></label>
                 <label class="perm-row"><input type="checkbox" id="permVibrate" checked><div><div class="opt-title">Vibration</div><div class="opt-sub">navigator.vibrate rezgés visszajelzés</div></div></label>
-                <label class="perm-row"><input type="checkbox" id="permNotify" checked><div><div class="opt-title">Notifications & reminders</div><div class="opt-sub">Értesítések és ütemezett emlékeztetők</div></div></label>
-                <label class="perm-row"><input type="checkbox" id="permAlarm" checked><div><div class="opt-title">Alarm clock / calendar app</div><div class="opt-sub">Pontos riasztások (USE_EXACT_ALARM)</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permNotify"><div><div class="opt-title">Notifications & reminders</div><div class="opt-sub">Értesítések és ütemezett emlékeztetők</div></div></label>
+                <label class="perm-row"><input type="checkbox" id="permAlarm"><div><div class="opt-title">Alarm clock / calendar app</div><div class="opt-sub">Pontos riasztások (USE_EXACT_ALARM)</div></div></label>
             </div>
 
             <!-- Action Buttons -->
@@ -633,6 +632,40 @@
             <h3>📝 Egyszerű Jegyzet & Feladatlista app</h3>
             <p>Azonnal telepíthető, telefonon tároló teendőlista.</p>
             <button type="button" class="btn btn-primary" onclick="loadTemplate('todo')">Sablon betöltése a szerkesztőbe</button>
+        </div>
+    </div>
+
+    <!-- MULTI-LANGUAGE LOCAL RUNNER TAB (JS, Python, SQL, Lua, HTML) -->
+    <div id="tab-runner" class="page">
+        <h2 style="margin:0 0 12px 0;">▶️ Vortex Multi-Script Futtató</h2>
+        <div class="card">
+            <h3>Helyi futtatás szerver nélkül</h3>
+            <p>JavaScript, Python (Pyodide), SQL/SQLite (sql.js), Lua (Fengari) és HTML futtatása közvetlenül az eszközön.</p>
+
+            <label for="localLangSelect">Szkript nyelve</label>
+            <select id="localLangSelect" onchange="loadLocalSample()">
+                <option value="js">JavaScript (.js)</option>
+                <option value="python">Python (.py - Pyodide)</option>
+                <option value="sql">SQL / SQLite (.sql - sql.js)</option>
+                <option value="lua">Lua (.lua - Fengari)</option>
+                <option value="html">HTML + CSS + JS oldal</option>
+            </select>
+
+            <label for="localScriptArea">Szkript kódja</label>
+            <textarea id="localScriptArea" style="min-height:190px; font-family:monospace; font-size:13px;"></textarea>
+
+            <button type="button" class="btn btn-green" onclick="runLocalMultiScript()">▶️ Futtatás most</button>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                <button type="button" class="btn btn-soft" onclick="loadLocalSample()">📋 Minta betöltése</button>
+                <button type="button" class="btn btn-soft" onclick="clearLocalConsole()">🧹 Konzol törlése</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <label>Kimenet / Konzol</label>
+            <div id="localConsoleBox" style="background:#09090b; color:#4ade80; border:1px solid var(--border); border-radius:12px; padding:12px; min-height:130px; white-space:pre-wrap; word-break:break-word; font-family:monospace; font-size:12px; line-height:1.5;">Készen áll a futtatásra.</div>
+            <iframe id="localHtmlPreview" style="width:100%; height:260px; border:1px solid var(--border); border-radius:12px; background:#fff; margin-top:10px; display:none;"></iframe>
         </div>
     </div>
 
@@ -713,11 +746,6 @@
         </div>
 
         <div class="card" style="background:var(--pill);">
-            <div style="font-size:11px; font-weight:700; color:var(--muted);">FEJLESZTŐ</div>
-            <input type="text" id="devNameBox" value="Fehér Dávid" oninput="saveDevName()" style="margin-top:6px;">
-        </div>
-
-        <div class="card" style="background:var(--pill);">
             <div style="font-size:11px; font-weight:700; color:var(--muted);">DEVICE ID</div>
             <div style="font-family:monospace; font-size:13px; margin-top:4px;" id="deviceIdBox"></div>
         </div>
@@ -728,34 +756,18 @@
         <div class="nav-item active" id="nav-home" onclick="switchTab('home')">🏠<span>Home</span></div>
         <div class="nav-item" id="nav-apps" onclick="switchTab('apps')">🎛️<span>My apps</span></div>
         <div class="nav-item" id="nav-templates" onclick="switchTab('templates')">❖<span>Templates</span></div>
+        <div class="nav-item" id="nav-runner" onclick="switchTab('runner')">▶️<span>Runner</span></div>
         <div class="nav-item" id="nav-ai" onclick="switchTab('ai')">✨<span>AI</span></div>
         <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">⚙️<span>Settings</span></div>
     </div>
 
 <script>
-    const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="60" height="60" rx="14" fill="#1e2028"/><circle cx="32" cy="32" r="18" stroke="#d9384e" stroke-width="4"/><path d="M18 28H46V36H18Z" fill="#c92a42"/><path d="M28 18H36V46H28Z" fill="#c92a42"/><polygon points="36,12 24,33 32,33 27,52 42,29 33,29" fill="#f5b027"/></svg>`;
-
     let devId = localStorage.getItem('vortex_dev_id');
     if (!devId) {
         devId = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2,'0')).join('');
         localStorage.setItem('vortex_dev_id', devId);
     }
     document.getElementById('deviceIdBox').innerText = devId;
-
-    const savedDevName = localStorage.getItem('vortex_dev_name');
-    if (savedDevName) {
-        document.getElementById('devNameBox').value = savedDevName;
-    } else {
-        localStorage.setItem('vortex_dev_name', 'Fehér Dávid');
-    }
-
-    function getDevName() {
-        return (document.getElementById('devNameBox')?.value || localStorage.getItem('vortex_dev_name') || 'Fehér Dávid').trim() || 'Fehér Dávid';
-    }
-
-    function saveDevName() {
-        localStorage.setItem('vortex_dev_name', getDevName());
-    }
 
     function setBuildStatusBox(text, isError = false) {
         const st = document.getElementById('buildStatus');
@@ -813,15 +825,13 @@
         ).join('');
     }
 
-    let currentLogo = { mode: 'custom', text: '', bg: '#1e2028', imageData: '' };
+    let currentLogo = { mode: 'auto', text: 'GN', bg: '#0284c7', imageData: '' };
 
     function renderLogoPreview() {
         const box = document.getElementById('logoPreview');
-        box.style.background = currentLogo.bg || '#1e2028';
+        box.style.background = currentLogo.bg || '#0284c7';
         if (currentLogo.imageData) {
             box.innerHTML = `<img src="${currentLogo.imageData}" alt="App logó">`;
-        } else if (currentLogo.mode === 'custom') {
-            box.innerHTML = DEFAULT_SVG_LOGO;
         } else {
             const label = currentLogo.mode === 'auto'
                 ? (document.getElementById('appName').value.trim().substring(0, 2).toUpperCase() || 'AP')
@@ -839,7 +849,7 @@
     function setPresetLogo(mode, bg, btnEl) {
         currentLogo.imageData = '';
         currentLogo.mode = mode;
-        currentLogo.text = (mode === 'auto' || mode === 'custom') ? '' : mode;
+        currentLogo.text = mode === 'auto' ? '' : mode;
         currentLogo.bg = bg;
         document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
         if (btnEl) btnEl.classList.add('selected');
@@ -880,18 +890,8 @@
                 drawFinish();
             };
             img.src = currentLogo.imageData;
-        } else if (currentLogo.mode === 'custom') {
-            const svgBlob = new Blob([DEFAULT_SVG_LOGO], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(svgBlob);
-            const img = new Image();
-            img.onload = () => {
-                ctx.drawImage(img, 0, 0, 512, 512);
-                URL.revokeObjectURL(url);
-                drawFinish();
-            };
-            img.src = url;
         } else {
-            ctx.fillStyle = currentLogo.bg || '#1e2028';
+            ctx.fillStyle = currentLogo.bg || '#0284c7';
             ctx.fillRect(0, 0, 512, 512);
             const label = currentLogo.mode === 'auto'
                 ? (document.getElementById('appName').value.trim().substring(0, 2).toUpperCase() || 'AP')
@@ -907,7 +907,6 @@
 
     function collectWizardConfig() {
         return {
-            developer: getDevName(),
             display: {
                 accent: document.getElementById('dispAccent').value,
                 status: document.getElementById('dispStatus').value,
@@ -974,11 +973,10 @@
         const logoText = currentLogo.mode === 'auto' ? appName.substring(0, 2).toUpperCase() : currentLogo.text;
         const logoInner = currentLogo.imageData
             ? `<img src="${currentLogo.imageData}" style="width:100%;height:100%;object-fit:cover;">`
-            : (currentLogo.mode === 'custom' ? DEFAULT_SVG_LOGO : `<span>${logoText}</span>`);
+            : `<span>${logoText}</span>`;
 
         const headExtras = `
 <meta name="theme-color" content="${cfg.display.status}">
-<meta name="author" content="${cfg.developer}">
 <meta name="vortex-config" content='${JSON.stringify(cfg).replace(/'/g, "&#39;")}'>
 <style>
   :root { --vortex-accent: ${cfg.display.accent}; --vortex-bg: ${cfg.display.bg}; }
@@ -991,12 +989,11 @@
   }
   #vx-splash-logo {
     width:${cfg.splash.logoSize}px; height:${cfg.splash.logoSize}px;
-    border-radius:${cfg.splash.corner}px; background:${currentLogo.bg || '#1e2028'};
+    border-radius:${cfg.splash.corner}px; background:${currentLogo.bg || '#0284c7'};
     color:#fff; display:flex; align-items:center; justify-content:center;
     font-size:${Math.round(cfg.splash.logoSize * 0.38)}px; font-weight:800; overflow:hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.15);
   }
-  #vx-splash-logo svg, #vx-splash-logo img { width:100%; height:100%; object-fit:cover; display:block; }
   #vx-toolbar {
     position:sticky; top:0; z-index:99990; background:${cfg.menus.tbColor}; color:#fff;
     padding:10px 12px; display:flex; align-items:center; justify-content:space-between;
@@ -1066,7 +1063,7 @@
         const issues = [];
         if (!/<html/i.test(code)) issues.push('Nincs benne <html> tag (APK építésnél automatikusan köré tesszük).');
         if (!/<meta[^>]*viewport/i.test(code)) issues.push('Hiányzik a mobil nézet meta tag (viewport).');
-        const openScripts = (code.match(/<script\b/gi) || []).length;
+        const openScripts = (code.match(/<script(?:\s+[^>]*)?>/gi) || []).length;
         const closeScripts = (code.match(/<\/script>/gi) || []).length;
         if (openScripts !== closeScripts) issues.push(`Eltérő <script> párok (${openScripts} nyitó, ${closeScripts} záró)!`);
 
@@ -1175,7 +1172,6 @@
         const name = document.getElementById('appName').value.trim() || 'Névtelen App';
         const pkg = document.getElementById('pkgId').value.trim() || 'com.vortexapp.app';
         const ver = document.getElementById('appVer').value.trim() || 'v1.0.0';
-        const developer = getDevName();
         const code = document.getElementById('codeInput').value;
         const date = new Date().toLocaleDateString('hu-HU');
         const logoSnapshot = JSON.parse(JSON.stringify(currentLogo));
@@ -1185,24 +1181,21 @@
         const wizardCfg = collectWizardConfig();
 
         const idx = savedApps.findIndex(a => a.pkg === pkg);
-        const item = { name, pkg, ver, developer, code, date, logo: logoSnapshot, wizardCfg };
+        const item = { name, pkg, ver, code, date, logo: logoSnapshot, wizardCfg };
         if (idx >= 0) savedApps[idx] = item;
         else savedApps.unshift(item);
 
         localStorage.setItem('vortex_apps', JSON.stringify(savedApps));
-        alert('✅ Projekt, fejlesztő, logó és a 7 lépéses beállítások elmentve!');
+        alert('✅ Projekt, logó és a 7 lépéses beállítások elmentve!');
     }
 
     function renderAvatarHtml(app) {
-        const logo = app.logo || { mode: 'custom', bg: '#1e2028' };
+        const logo = app.logo || { text: (app.name || 'AP').substring(0, 2).toUpperCase(), bg: '#3b82f6' };
         if (logo.imageData) {
-            return `<div class="app-avatar" style="background:${logo.bg || '#1e2028'}"><img src="${logo.imageData}" alt=""></div>`;
-        }
-        if (logo.mode === 'custom') {
-            return `<div class="app-avatar" style="background:${logo.bg || '#1e2028'}">${DEFAULT_SVG_LOGO}</div>`;
+            return `<div class="app-avatar" style="background:${logo.bg || '#3b82f6'}"><img src="${logo.imageData}" alt=""></div>`;
         }
         const txt = logo.text || (app.name || 'AP').substring(0, 2).toUpperCase();
-        return `<div class="app-avatar" style="background:${logo.bg || '#1e2028'}">${txt}</div>`;
+        return `<div class="app-avatar" style="background:${logo.bg || '#3b82f6'}">${txt}</div>`;
     }
 
     function renderApps() {
@@ -1223,7 +1216,7 @@
                         <span class="badge">Offline</span>
                         <span class="badge">${app.ver}</span>
                     </div>
-                    <div style="font-size:11px; color:var(--muted); margin-top:4px;">Fejlesztő: ${app.developer || getDevName()} · Mentve: ${app.date}</div>
+                    <div style="font-size:11px; color:var(--muted); margin-top:4px;">Mentve: ${app.date}</div>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:6px;">
                     <button type="button" class="pill-btn" onclick="loadSavedApp(${i})">Megnyit</button>
@@ -1238,10 +1231,6 @@
         document.getElementById('appName').value = app.name;
         document.getElementById('pkgId').value = app.pkg;
         document.getElementById('appVer').value = app.ver;
-        if (app.developer) {
-            document.getElementById('devNameBox').value = app.developer;
-            saveDevName();
-        }
         document.getElementById('codeInput').value = app.code;
         if (app.logo) {
             currentLogo = JSON.parse(JSON.stringify(app.logo));
@@ -1280,9 +1269,8 @@
         localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
         localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
         localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
-        saveDevName();
         updateGhChip();
-        alert('✅ GitHub Build Motor és fejlesztői beállítások elmentve!');
+        alert('✅ GitHub Build Motor beállítások elmentve!');
     }
 
     function saveAiKey() {
@@ -1360,7 +1348,6 @@
         const token = localStorage.getItem('ghToken')?.trim();
         const appName = document.getElementById('appName').value.trim() || 'Sajat App';
         const pkgId = document.getElementById('pkgId').value.trim() || 'com.vortexapp.app';
-        const developer = getDevName();
         const buildFormat = document.getElementById('buildType')?.value || 'apk';
         const compiledCode = compileEnhancedHtml();
 
@@ -1389,7 +1376,7 @@
                 if (!String(err.message).startsWith('HTTP 404 ')) throw err;
             }
 
-            const body = { message: `Vortex Build: ${appName} (${developer})`, content: toBase64(compiledCode) };
+            const body = { message: `Vortex Build: ${appName}`, content: toBase64(compiledCode) };
             if (sha) body.sha = sha;
             await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/index.html`, token, {
                 method: 'PUT',
@@ -1398,7 +1385,7 @@
 
             step = '1.5/3 www/vortex-config.json feltöltése';
             setBuildStatusBox(`⏳ ${step}...`, false);
-            const cfgContent = JSON.stringify({ appName, pkgId, developer, buildFormat, ...collectWizardConfig() }, null, 2);
+            const cfgContent = JSON.stringify({ appName, pkgId, buildFormat, ...collectWizardConfig() }, null, 2);
             let cfgSha = null;
             try {
                 const cfgExisting = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/www/vortex-config.json`, token);
@@ -1450,7 +1437,6 @@
 
             setBuildStatusBox(
                 `${isFailed ? '❌' : '✅'} 3/3 Workflow állapot: ${run?.status ?? '?'} | Conclusion: ${run?.conclusion ?? 'running'}\n` +
-                `Fejlesztő: ${developer}\n` +
                 `Run: #${run?.run_number ?? '?'} (${user}/${repo})\n` +
                 (run?.html_url ? `Link: ${run.html_url}` : ''),
                 isFailed
@@ -1463,13 +1449,193 @@
         }
     }
 
-    function exportAllBackup() {
-        const dump = JSON.stringify({
-            developer: getDevName(),
-            apps: savedApps,
-            ghUser: localStorage.getItem('ghUser'),
-            ghRepo: localStorage.getItem('ghRepo')
+    const LOCAL_SAMPLES = {
+        js: `const adatok = [12, 28, 35, 25];
+const osszeg = adatok.reduce((a, b) => a + b, 0);
+console.log("=== VORTEX JS FUTÁS ===");
+console.log("Összeg:", osszeg);
+console.log("Átlag:", osszeg / adatok.length);`,
+        python: `import math
+from datetime import datetime
+
+print("=== VORTEX PYTHON FUTÁS ===")
+print("Időpont:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+for i in range(1, 4):
+    print(f"{i}. lépés kész")
+print("Gyök 256:", math.sqrt(256))`,
+        sql: `CREATE TABLE jarmuvek (rendszam TEXT, ceg TEXT, sofor TEXT);
+INSERT INTO jarmuvek VALUES ('ABC-123', 'Vortex Logisztika', 'Kovács Péter');
+INSERT INTO jarmuvek VALUES ('XYZ-789', 'Zala Elektro', 'Nagy Béla');
+SELECT * FROM jarmuvek;`,
+        lua: `print("=== VORTEX LUA FUTÁS ===")
+local nevek = {"Vortex", "Core", "Studio"}
+for i, v in ipairs(nevek) do
+    print(i .. ". modul: " .. v)
+end
+local function osszead(a, b) return a + b end
+print("Eredmény:", osszead(17, 25))`,
+        html: `<div style="font-family:sans-serif;padding:16px;">
+  <h3 style="margin-top:0;">Vortex HTML Modul</h3>
+  <button onclick="document.getElementById('out').innerText='Aktív: '+new Date().toLocaleTimeString()">Teszt gomb</button>
+  <p id="out">Várakozás...</p>
+</div>`
+    };
+
+    let vxPyodide = null;
+    let vxSqlDb = null;
+    let vxLuaLoaded = false;
+
+    function loadLocalSample() {
+        const lang = document.getElementById('localLangSelect').value;
+        document.getElementById('localScriptArea').value = LOCAL_SAMPLES[lang] || '';
+    }
+
+    function clearLocalConsole() {
+        const box = document.getElementById('localConsoleBox');
+        box.style.color = '#4ade80';
+        box.textContent = '';
+        const frame = document.getElementById('localHtmlPreview');
+        frame.style.display = 'none';
+        frame.srcdoc = '';
+    }
+
+    function logLocal(text, isErr = false) {
+        const box = document.getElementById('localConsoleBox');
+        if (isErr) box.style.color = '#f87171';
+        box.textContent += (box.textContent ? '\n' : '') + text;
+    }
+
+    function loadExternalScript(src) {
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('Nem sikerült betölteni: ' + src));
+            document.head.appendChild(s);
         });
+    }
+
+    async function ensureVxPyodide() {
+        if (vxPyodide) return vxPyodide;
+        logLocal('Python motor (Pyodide) betöltése...');
+        await loadExternalScript('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+        vxPyodide = await loadPyodide();
+        return vxPyodide;
+    }
+
+    async function ensureVxSql() {
+        if (vxSqlDb) return vxSqlDb;
+        logLocal('SQLite motor (sql.js) betöltése...');
+        await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
+        const SQL = await window.initSqlJs({
+            locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+        });
+        vxSqlDb = new SQL.Database();
+        return vxSqlDb;
+    }
+
+    async function ensureVxLua() {
+        if (vxLuaLoaded && window.fengari) return window.fengari;
+        logLocal('Lua motor (Fengari) betöltése...');
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js');
+        vxLuaLoaded = true;
+        return window.fengari;
+    }
+
+    async function runLocalMultiScript() {
+        const lang = document.getElementById('localLangSelect').value;
+        const code = document.getElementById('localScriptArea').value;
+        const frame = document.getElementById('localHtmlPreview');
+        clearLocalConsole();
+
+        if (!code.trim()) {
+            logLocal('Üres a szkript mező.', true);
+            return;
+        }
+
+        if (lang === 'html') {
+            frame.style.display = 'block';
+            frame.srcdoc = code;
+            logLocal('HTML oldal betöltve.');
+            return;
+        }
+
+        frame.style.display = 'none';
+
+        if (lang === 'js') {
+            const origLog = console.log;
+            const origErr = console.error;
+            console.log = (...args) => logLocal(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
+            console.error = (...args) => logLocal(args.map(a => String(a)).join(' '), true);
+            try {
+                const res = (new Function(code))();
+                if (res !== undefined) logLocal('Visszatérési érték: ' + String(res));
+            } catch (e) {
+                logLocal('JS hiba: ' + (e.message || String(e)), true);
+            } finally {
+                console.log = origLog;
+                console.error = origErr;
+            }
+            return;
+        }
+
+        if (lang === 'python') {
+            try {
+                const py = await ensureVxPyodide();
+                let outLines = [];
+                py.setStdout({ batched: msg => outLines.push(msg) });
+                py.setStderr({ batched: msg => outLines.push('[ERR] ' + msg) });
+                await py.runPythonAsync(code);
+                clearLocalConsole();
+                const finalOut = outLines.join('\n');
+                logLocal(finalOut || '(Nincs kimenet.)', finalOut.includes('[ERR]'));
+            } catch (e) {
+                logLocal('Python hiba: ' + (e.message || String(e)), true);
+            }
+            return;
+        }
+
+        if (lang === 'sql') {
+            try {
+                const db = await ensureVxSql();
+                const results = db.exec(code);
+                clearLocalConsole();
+                if (!results || results.length === 0) {
+                    logLocal('SQL parancs lefutott (nincs visszaadott sor).');
+                    return;
+                }
+                results.forEach((res, idx) => {
+                    logLocal(`--- Eredmény #${idx + 1} ---`);
+                    logLocal(res.columns.join(' | '));
+                    res.values.forEach(row => logLocal(row.join(' | ')));
+                });
+            } catch (e) {
+                logLocal('SQL hiba: ' + (e.message || String(e)), true);
+            }
+            return;
+        }
+
+        if (lang === 'lua') {
+            try {
+                const fengari = await ensureVxLua();
+                clearLocalConsole();
+                const origLog = console.log;
+                console.log = (...args) => logLocal(args.map(a => String(a)).join(' '));
+                try {
+                    fengari.load(code)();
+                } finally {
+                    console.log = origLog;
+                }
+            } catch (e) {
+                logLocal('Lua hiba: ' + (e.message || String(e)), true);
+            }
+        }
+    }
+
+    loadLocalSample();
+
+    function exportAllBackup() {
+        const dump = JSON.stringify({ apps: savedApps, ghUser: localStorage.getItem('ghUser'), ghRepo: localStorage.getItem('ghRepo') });
         const blob = new Blob([dump], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -1483,14 +1649,10 @@
         const r = new FileReader();
         r.onload = ev => {
             const data = JSON.parse(ev.target.result);
-            if (data.developer) {
-                document.getElementById('devNameBox').value = data.developer;
-                saveDevName();
-            }
             if (data.apps) {
                 savedApps = data.apps;
                 localStorage.setItem('vortex_apps', JSON.stringify(savedApps));
-                alert('✅ Projektek, fejlesztő és logók visszaállítva!');
+                alert('✅ Projektek és logók visszaállítva!');
             }
         };
         r.readAsText(f);
