@@ -1,11 +1,14 @@
 {
-  "appName": "NexaBuild",
-  "pkgId": "NexaBuild",
+  "appName": "Bloutusz tulbox",
+  "pkgId": "Bloutusz app",
   "buildFormat": "apk",
+  "language": "kotlin",
+  "sourcePath": "src/main/kotlin/Bloutusz app/BleCharacteristicEvent.kt",
+  "kotlinMainActivity": "BleCharacteristicEvent",
   "display": {
-    "accent": "#3b82f6",
+    "accent": "#ff0000",
     "status": "#ffffff",
-    "nav": "#8b5cf6",
+    "nav": "#00ff00",
     "bg": "#ffffff",
     "darkBg": false,
     "orientation": "system"
@@ -21,7 +24,7 @@
   "menus": {
     "toolbar": false,
     "title": "",
-    "tbColor": "#3b82f6",
+    "tbColor": "#2563eb",
     "back": true,
     "refresh": true,
     "home": true,
