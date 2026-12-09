@@ -1,6 +1,6 @@
 {
-  "appName": "Saját script generalo",
-  "pkgId": "App generalo",
+  "appName": "Gépjármű Napló",
+  "pkgId": "hu.sajat.gepjarmunaplo",
   "buildFormat": "apk",
   "display": {
     "accent": "#3b82f6",
