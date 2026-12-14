@@ -1,6 +1,6 @@
 {
-  "appName": "Hív asapp",
-  "pkgId": "hu.sajat.gepjarmunaplo",
+  "appName": "Messaru",
+  "pkgId": "Messaru",
   "buildFormat": "apk",
   "display": {
     "accent": "#3b82f6",
@@ -33,25 +33,25 @@
   },
   "webview": {
     "pull": true,
-    "hideScroll": false,
-    "zoom": false,
-    "extLinks": "browser",
+    "hideScroll": true,
+    "zoom": true,
+    "extLinks": "inside",
     "backTwice": true,
-    "edgeSwipe": false,
+    "edgeSwipe": true,
     "mixed": "compatible",
     "backHistory": true,
     "httpBridge": true,
-    "timeout": 25
+    "timeout": 51
   },
   "permissions": {
-    "askFirst": false,
+    "askFirst": true,
     "internet": true,
-    "camera": false,
-    "mic": false,
-    "location": false,
-    "approxLoc": false,
+    "camera": true,
+    "mic": true,
+    "location": true,
+    "approxLoc": true,
     "vibrate": true,
-    "notify": false,
-    "alarm": false
+    "notify": true,
+    "alarm": true
   }
 }
