@@ -1,161 +1,82 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NexaForge Studio – Python, Szinti, Kotlin & APK</title>
-    <style>
-        :root {
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --accent: #0284c7;
-            --green: #0d9488;
-            --pill: #f8fafc;
-            --hero-grad: linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #0d9488 52.5%, #0f766e 100%);
-            --active-bg: #ccfbf1;
-            --active-text: #115e59;
-            --active-border: #5eead4;
-        }
-        body.dark {
-            --bg: #090d16;
-            --card: #111827;
-            --text: #f1f5f9;
-            --muted: #94a3b8;
-            --border: #1e293b;
-            --accent: #38bdf8;
-            --green: #14b8a6;
-            --pill: #1e293b;
-            --hero-grad: linear-gradient(135deg, #075985 0%, #0284c7 52%, #0f766e 52.5%, #115e59 100%);
-            --active-bg: #134e4a;
-            --active-text: #99f6e4;
-            --active-border: #0d9488;
-        }
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 0 0 88px 0; transition: 0.2s; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Családi Vonal</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f2f4f8; color: #1c1e21; display: flex; flex-direction: column; height: 100vh; }
+    h2 { margin: 0 0 6px 0; text-align: center; font-weight: 700; color: #0f172a; font-size: 20px; }
+    #status { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 10px; font-weight: 500; }
 
-        .topbar {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 14px; background: var(--card); position: sticky; top: 0; z-index: 50;
-            border-bottom: 1px solid var(--border); gap: 8px;
-        }
-        .brand-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-        .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
-        .pill-btn {
-            background: var(--pill); border: 1px solid var(--border); color: var(--text);
-            padding: 7px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
-            cursor: pointer; white-space: nowrap; touch-action: manipulation;
-        }
-        .pill-ai { background: var(--active-bg); color: var(--active-text); border: 1px solid var(--active-border); }
+    /* Ki vagyok én választó */
+    #who-am-i { display: flex; flex-direction: column; gap: 12px; margin-top: 8%; overflow-y: auto; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-member {
+      background: #ffffff; color: #1e293b; padding: 16px; border: 1px solid #cbd5e1;
+      border-radius: 14px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
 
-        .status-strip { display: flex; gap: 8px; padding: 10px 16px 12px 16px; overflow-x: auto; }
-        .chip {
-            background: var(--card); border: 1px solid var(--border); padding: 6px 12px;
-            border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
-        }
+    /* Fő felület */
+    #app { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .section-label { font-size: 11px; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
 
-        .page { display: none; padding: 0 16px; }
-        .page.active { display: block; }
+    /* Családtag lista */
+    #contacts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .contact-chip {
+      background: #ffffff; border: 2px solid #e2e8f0; border-radius: 20px; color: #334155;
+      padding: 8px 14px; font-size: 14px; white-space: nowrap; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; font-weight: 500;
+    }
+    .contact-chip.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
+    .dot.online { background: #16a34a; }
 
-        .hero {
-            background: var(--hero-grad);
-            color: white; border-radius: 18px; padding: 20px; margin-bottom: 18px;
-        }
-        .hero h2 { margin: 0 0 8px 0; font-size: 20px; line-height: 1.25; }
-        .hero p { margin: 0 0 14px 0; font-size: 13px; opacity: 0.96; line-height: 1.4; }
-        .hero-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-        .quick-btn {
-            flex: 1; min-width: 140px; background: white; color: #0c4a6e; border: none; padding: 11px 14px;
-            border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer;
-        }
+    /* Hívás gombok */
+    .call-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    button { border: none; border-radius: 12px; padding: 12px 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+    button:active { opacity: 0.75; }
+    .btn-audio { background: #16a34a; color: #fff; flex: 1; }
+    .btn-video { background: #2563eb; color: #fff; flex: 1; }
+    .btn-danger { background: #dc2626; color: #fff; flex: 0.8; }
+    button:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
 
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .tile {
-            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 14px 8px; text-align: center; cursor: pointer;
-        }
-        .tile-icon {
-            width: 40px; height: 40px; border-radius: 12px; margin: 0 auto 6px auto;
-            display: flex; align-items: center; justify-content: center; font-size: 19px;
-        }
-        .tile span { font-size: 12px; font-weight: 700; display: block; }
+    /* Videó ablak */
+    #video-container {
+      display: none; position: relative; width: 100%; height: 230px; background: #0f172a;
+      border-radius: 14px; overflow: hidden; margin-bottom: 10px; flex-shrink: 0;
+    }
+    #remote-video { width: 100%; height: 100%; object-fit: cover; }
+    #local-video {
+      position: absolute; bottom: 10px; right: 10px; width: 75px; height: 105px;
+      object-fit: cover; border-radius: 10px; border: 2px solid #ffffff; background: #1e293b;
+      transform: scaleX(-1); /* Tükörkép a saját kamerán */
+    }
 
-        .card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-            padding: 16px; margin-bottom: 12px;
-        }
-        .card h3 { margin: 0 0 4px 0; font-size: 16px; }
-        .card p { margin: 0; font-size: 13px; color: var(--muted); }
-        .label-row {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            margin: 10px 0 4px 0;
-        }
-        .label-row label { margin: 0; }
-        .mini-clear-btn {
-            background: var(--pill); border: 1px solid var(--border); color: var(--text);
-            padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
-            cursor: pointer; touch-action: manipulation;
-        }
-        label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px 0; color: var(--muted); }
-        input[type="text"], input[type="url"], input[type="password"], input[type="file"], textarea, select {
-            width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
-            background: var(--bg); color: var(--text); font-size: 14px;
-        }
-        textarea { min-height: 170px; font-family: monospace; font-size: 12.5px; }
-        .btn {
-            display: block; width: 100%; padding: 13px; border: none; border-radius: 12px; font-weight: 700;
-            font-size: 14px; cursor: pointer; margin-top: 10px; text-align: center; text-decoration: none;
-            touch-action: manipulation;
-        }
-        .btn-primary { background: var(--accent); color: white; }
-        .btn-green { background: var(--green); color: white; }
-        .btn-soft { background: var(--pill); color: var(--text); border: 1px solid var(--border); }
+    /* Chat */
+    #messages {
+      flex: 1; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .msg { padding: 10px 14px; border-radius: 16px; max-width: 82%; word-wrap: break-word; font-size: 15px; line-height: 1.4; }
+    .msg-meta { font-size: 11px; opacity: 0.75; margin-bottom: 4px; font-weight: 600; }
+    .msg.me { background: #2563eb; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg.partner { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #e2e8f0; }
+    .chat-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
 
-        .status-box {
-            margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg);
-            border-left: 4px solid var(--green); font-size: 12px; line-height: 1.5; display: none;
-            white-space: pre-wrap; word-break: break-word; font-family: monospace;
-        }
-        .status-box.error {
-            border-left-color: #dc2626; background: #fef2f2; color: #991b1b;
-        }
-        .py-out {
-            margin-top: 10px; padding: 12px; border-radius: 12px;
-            background: #090d16; color: #38bdf8; font-family: monospace; font-size: 12.5px;
-            white-space: pre-wrap; word-break: break-word; min-height: 64px;
-        }
-        .action-card-box {
-            margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--pill);
-            border: 1px solid var(--border); display: none;
-        }
-        iframe { width: 100%; height: 340px; border: 1px solid var(--border); border-radius: 12px; background: white; margin-top: 10px; display: none; }
-
-        .synth-keys {
-            display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-top: 10px;
-        }
-        .s-key {
-            padding: 18px 2px; border-radius: 10px; border: 1px solid var(--border);
-            background: var(--pill); color: var(--text); font-weight: 800; font-size: 11px;
-            cursor: pointer; user-select: none; touch-action: manipulation;
-        }
-        .s-key:active, .s-key.playing {
-            background: var(--accent); color: white; transform: scale(0.96);
-        }
-
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-            border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-            padding: 8px 0 12px 0; z-index: 50;
-        }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 3px;
-            font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 4px 10px; border-radius: 14px;
-        }
-        .nav-item.active { color: var(--active-text); background: var(--active-bg); }
-    </style>
+    /* Küldő sáv */
+    .chat-input-area { display: flex; gap: 6px; align-items: center; }
+    input[type="text"] {
+      flex: 1; padding: 13px 14px; border-radius: 12px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #1e293b; font-size: 15px; outline: none;
+    }
+    input[type="text"]:focus { border-color: #2563eb; }
+    .btn-icon { background: #e2e8f0; color: #334155; padding: 12px 14px; font-size: 18px; }
+    #send-btn { background: #2563eb; color: #fff; padding: 12px 16px; font-size: 16px; }
+    .reset-link { text-align: center; font-size: 12px; color: #64748b; margin-top: 6px; text-decoration: underline; cursor: pointer; }
+  </style>
 
 <meta name="theme-color" content="#ffffff">
 <meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":false,"internet":true,"camera":false,"mic":false,"location":false,"approxLoc":false,"vibrate":true,"notify":false,"alarm":false}}'>
@@ -206,809 +127,389 @@
   }, 1000);
 </script>
 
-    <div class="topbar">
-        <div class="brand-wrap" onclick="switchTab('home')">
-            <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
-                <rect x="4" y="4" width="56" height="56" rx="16" fill="#0f172a"/>
-                <polygon points="32,14 48,23 48,41 32,50 16,41 16,23" stroke="#38bdf8" stroke-width="3.5" fill="none"/>
-                <polygon points="32,22 41,27 41,37 32,42 23,37 23,27" fill="#2dd4bf"/>
-                <circle cx="32" cy="32" r="4.5" fill="#ffffff"/>
-            </svg>
-            <div class="brand">NexaForge</div>
-        </div>
-        <div class="top-actions">
-            <button type="button" class="pill-btn" onclick="goBackTab()">⬅️ Vissza</button>
-            <button type="button" class="pill-btn" onclick="switchTab('python')">🐍 Python</button>
-            <button type="button" class="pill-btn pill-ai" onclick="switchTab('ai')">✨ AI</button>
-        </div>
-    </div>
-
-    <div class="status-strip">
-        <div class="chip">🐍 Pyodide Python</div>
-        <div class="chip">🎹 WebAudio Szinti</div>
-        <div class="chip">🤖 Kotlin + Termux</div>
-        <div class="chip" id="ghStatusChip">🔌 GitHub: Nincs beállítva</div>
-    </div>
-
-    <!-- 1. HOME TAB -->
-    <div id="tab-home" class="page active">
-        <div class="hero">
-            <h2>Python, Szinti, Kotlin & Android APK Stúdió</h2>
-            <p>Valódi Python futtatás a böngészőben, beépített WebAudio szintetizátor és automata GitHub Actions APK generálás.</p>
-            <div class="hero-btns">
-                <button type="button" class="quick-btn" onclick="switchTab('python')">🐍 Python Futtató</button>
-                <button type="button" class="quick-btn" onclick="loadTemplate('synth')">🎹 Szinti App</button>
-            </div>
-        </div>
-
-        <div class="grid">
-            <div class="tile" onclick="switchTab('python')">
-                <div class="tile-icon" style="background:#fef3c7;color:#b45309;">🐍</div>
-                <span>Python Run</span>
-            </div>
-            <div class="tile" onclick="loadTemplate('synth')">
-                <div class="tile-icon" style="background:#ccfbf1;color:#0f766e;">🎹</div>
-                <span>Szinti App</span>
-            </div>
-            <div class="tile" onclick="openBuilder('kotlin')">
-                <div class="tile-icon" style="background:#ede9fe;color:#5b21b6;">🤖</div>
-                <span>Kotlin kód</span>
-            </div>
-            <div class="tile" onclick="openBuilder('termux')">
-                <div class="tile-icon" style="background:#d1fae5;color:#047857;">💻</div>
-                <span>Termux út</span>
-            </div>
-            <div class="tile" onclick="openBuilder('website')">
-                <div class="tile-icon" style="background:#e0f2fe;color:#0369a1;">🌐</div>
-                <span>Website</span>
-            </div>
-            <div class="tile" onclick="switchTab('templates')">
-                <div class="tile-icon" style="background:#cffafe;color:#0e7490;">❖</div>
-                <span>Templates</span>
-            </div>
-        </div>
-
-        <!-- Beépített Szintetizátor Tesztelő -->
-        <div class="card">
-            <h3>🎹 Beépített Szintetizátor (Azonnali hangteszt)</h3>
-            <p>Koppints a billentyűkre, vagy indíts Pythonból vezérelt dallamot a Python fülön.</p>
-            <div style="display:flex; gap:8px; margin-top:8px;">
-                <select id="synthWave" style="flex:1;">
-                    <option value="sawtooth">Sawtooth (Szinti lead)</option>
-                    <option value="square">Square (Retro)</option>
-                    <option value="triangle">Triangle (Lágy)</option>
-                    <option value="sine">Sine (Basszus)</option>
-                </select>
-                <button type="button" class="pill-btn" onclick="playDemoMelody()">▶️ Dallam</button>
-            </div>
-            <div class="synth-keys">
-                <button type="button" class="s-key" onclick="playNote(261.63, this)">C4</button>
-                <button type="button" class="s-key" onclick="playNote(293.66, this)">D4</button>
-                <button type="button" class="s-key" onclick="playNote(329.63, this)">E4</button>
-                <button type="button" class="s-key" onclick="playNote(349.23, this)">F4</button>
-                <button type="button" class="s-key" onclick="playNote(392.00, this)">G4</button>
-                <button type="button" class="s-key" onclick="playNote(440.00, this)">A4</button>
-                <button type="button" class="s-key" onclick="playNote(493.88, this)">B4</button>
-                <button type="button" class="s-key" onclick="playNote(523.25, this)">C5</button>
-            </div>
-        </div>
-
-        <!-- Builder Workspace -->
-        <div class="card" id="builderCard">
-            <h3 id="builderModeTitle">🛠️ NexaForge APK & Kód Szerkesztő</h3>
-            <p>Illeszd be a HTML/Szinti, Python vagy Kotlin kódot, teszteld élőben, vagy indítsd el az APK buildet.</p>
-
-            <label>Alkalmazás neve</label>
-            <input type="text" id="appName" value="NexaSzinti Pro">
-
-            <div style="display:flex; gap:8px;">
-                <div style="flex:2;">
-                    <label>Csomag azonosító (Package ID)</label>
-                    <input type="text" id="pkgId" value="hu.nexaforge.szinti">
-                </div>
-                <div style="flex:1;">
-                    <label>Forrás típusa</label>
-                    <select id="sourceLang">
-                        <option value="html">HTML / Szinti</option>
-                        <option value="python">Python (.py)</option>
-                        <option value="kotlin">Kotlin (.kt)</option>
-                        <option value="termux">Termux (.sh)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div id="websiteBox" style="display:none;">
-                <label>Weboldal URL címe</label>
-                <input type="url" id="webUrl" placeholder="https://pelda.hu">
-                <button type="button" class="btn btn-soft" onclick="wrapWebsite()">Weboldal keretezése</button>
-            </div>
-
-            <label>Fájl betöltése (.html, .py, .kt, .js, .sh)</label>
-            <input type="file" id="fileInput" accept=".html,.htm,.py,.kt,.js,.sh,.txt" onchange="handleFileSelect(event)">
-
-            <div class="label-row">
-                <label for="codeInput">Forráskód</label>
-                <button type="button" class="mini-clear-btn" onclick="clearEditorCode('codeInput')">🧹 Törlés</button>
-            </div>
-            <textarea id="codeInput" placeholder="Illeszd be a HTML, Python vagy Kotlin kódot..."></textarea>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-                <button type="button" class="btn btn-soft" onclick="previewApp()">👁️ Élő előnézet / Futtatás</button>
-                <button type="button" class="btn btn-soft" onclick="downloadSourceFile()">⬇️ Kód mentése fájlba</button>
-            </div>
-            <iframe id="previewFrame" allow="autoplay"></iframe>
-
-            <button type="button" class="btn btn-green" onclick="buildApkNow()">🚀 APK GENERÁLÁSA ÖSSZES BEÁLLÍTÁSSAL</button>
-            <div id="buildStatus" class="status-box"></div>
-
-            <!-- Működő letöltő és GitHub gombok -->
-            <div id="buildActionCard" class="action-card-box">
-                <button type="button" id="btnDownloadArtifact" class="btn btn-primary" style="margin-top:0;" onclick="downloadLatestArtifact()">⬇️ APK csomag letöltése (.ZIP)</button>
-                <button type="button" id="btnRefreshRun" class="btn btn-soft" onclick="refreshBuildStatus(true)">🔄 Állapot és letöltés frissítése</button>
-                <a id="btnOpenGitHubRun" class="btn btn-green" href="#" target="_blank" rel="noopener noreferrer">🔗 Futás megnyitása GitHubon</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. PYTHON TAB -->
-    <div id="tab-python" class="page">
-        <div class="card">
-            <h2>🐍 Beépített Python Futtató (Pyodide)</h2>
-            <p>Valódi Python 3 motor a böngészőben. A <code>js.play_tone(frekvencia, hossz)</code> hívással közvetlenül Pythonból is vezérelheted a szintetizátort!</p>
-
-            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
-                <button type="button" class="pill-btn" onclick="loadPyPreset('synth')">🎹 Python Szinti Dallam</button>
-                <button type="button" class="pill-btn" onclick="loadPyPreset('math')">🧮 Számítás & Lista</button>
-                <button type="button" class="pill-btn" onclick="copyPyToBuilder()">📤 Átküldés APK építőbe</button>
-            </div>
-
-            <div class="label-row">
-                <label for="pyCodeBox">Python kód</label>
-                <button type="button" class="mini-clear-btn" onclick="clearEditorCode('pyCodeBox')">🧹 Törlés</button>
-            </div>
-            <textarea id="pyCodeBox" style="background:#0f172a; color:#e2e8f0; min-height:190px;"></textarea>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <button type="button" class="btn btn-green" onclick="runPythonCode()">▶️ Python futtatása</button>
-                <button type="button" class="btn btn-soft" onclick="downloadPyFile()">⬇️ script.py letöltés</button>
-            </div>
-
-            <label>Python kimenet (stdout / hibák)</label>
-            <div id="pyOutputBox" class="py-out">Készen áll. Nyomd meg a "Python futtatása" gombot (első indításkor kb. 3-5 mp a motor betöltése).</div>
-        </div>
-    </div>
-
-    <!-- 3. TEMPLATES TAB -->
-    <div id="tab-templates" class="page">
-        <h2 style="margin:0 0 12px 0;">Sablonok</h2>
-        <div class="card">
-            <h3>🐍 Python Szinti & Futtató Sablon</h3>
-            <p>Python szkript, amely megszólaltatja a beépített WebAudio oszcillátort.</p>
-            <button type="button" class="btn btn-green" onclick="switchTab('python')">Python futtató megnyitása</button>
-        </div>
-        <div class="card">
-            <h3>🎹 Teljes Képernyős Szintetizátor App (HTML + WebAudio)</h3>
-            <p>12 billentyűs érintőszinti hullámforma-választóval és szűrővel.</p>
-            <button type="button" class="btn btn-primary" onclick="loadTemplate('synth')">Szinti sablon betöltése</button>
-        </div>
-        <div class="card">
-            <h3>🤖 Bluetooth Párosító Kotlin App</h3>
-            <p>Natív Android Bluetooth eszközkereső, párosító és üzenetküldő.</p>
-            <button type="button" class="btn btn-primary" onclick="loadTemplate('kotlin')">Kotlin sablon betöltése</button>
-        </div>
-    </div>
-
-    <!-- 4. AI TAB -->
-    <div id="tab-ai" class="page">
-        <h2 style="margin:0 0 12px 0;">✨ AI Kódgenerátor</h2>
-        <div class="card">
-            <label>Google Gemini API Kulcs</label>
-            <input type="password" id="geminiKey" placeholder="AIzaSy...">
-            <button type="button" class="btn btn-soft" onclick="saveAiKey()">Kulcs mentése</button>
-            <label>Mit készítsen az AI? (HTML, Python vagy Kotlin)</label>
-            <textarea id="aiPrompt" style="min-height:90px;" placeholder="Pl.: Írj egy Python szkriptet vagy HTML szintetizátort..."></textarea>
-            <button type="button" class="btn btn-green" onclick="runAiGenerate()">✨ Kód generálása</button>
-            <div id="aiStatus" class="status-box"></div>
-        </div>
-    </div>
-
-    <!-- 5. SETTINGS TAB -->
-    <div id="tab-settings" class="page">
-        <h2 style="margin:0 0 12px 0;">Settings</h2>
-        <div class="card">
-            <h3>🔑 GitHub Build Motor</h3>
-            <label>GitHub Felhasználónév</label>
-            <input type="text" id="ghUser" placeholder="pl. df495564-blip">
-            <label>Repository neve</label>
-            <input type="text" id="ghRepo" value="vortex-app">
-            <label>Personal Access Token (repo + workflow)</label>
-            <input type="password" id="ghToken" placeholder="ghp_...">
-            <button type="button" class="btn btn-primary" onclick="saveSettings()">Kapcsolat mentése</button>
-            <button type="button" class="btn btn-soft" onclick="toggleTheme()">🎨 Sötét / Világos téma váltása</button>
-        </div>
-    </div>
-
-    <div class="bottom-nav">
-        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">🏠<span>Home</span></div>
-        <div class="nav-item" id="nav-python" onclick="switchTab('python')">🐍<span>Python</span></div>
-        <div class="nav-item" id="nav-templates" onclick="switchTab('templates')">❖<span>Templates</span></div>
-        <div class="nav-item" id="nav-ai" onclick="switchTab('ai')">✨<span>AI</span></div>
-        <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">⚙️<span>Settings</span></div>
-    </div>
-
-<script>
-    // --- WEB AUDIO SZINTETIZÁTOR MOTOR ---
-    let audioCtx = null;
-    function getAudioCtx() {
-        if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new Ctx();
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-    }
-
-    function playNote(freq, btnEl, dur = 0.5) {
-        const ctx = getAudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const filter = ctx.createBiquadFilter();
-
-        osc.type = document.getElementById('synthWave')?.value || 'sawtooth';
-        osc.frequency.setValueAtTime(Number(freq), ctx.currentTime);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1800, ctx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + dur);
-
-        gain.gain.setValueAtTime(0.26, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start();
-        osc.stop(ctx.currentTime + dur + 0.02);
-
-        if (btnEl) {
-            btnEl.classList.add('playing');
-            setTimeout(() => btnEl.classList.remove('playing'), 220);
-        }
-    }
-
-    window.play_tone = (freq, dur = 0.4) => playNote(Number(freq), null, Number(dur));
-
-    function playDemoMelody() {
-        const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 261.63];
-        notes.forEach((f, idx) => {
-            setTimeout(() => playNote(f, null, 0.35), idx * 210);
-        });
-    }
-
-    // --- PYODIDE PYTHON FUTTATÓ ---
-    let pyodideInstance = null;
-    let pyodideLoading = null;
-
-    function setPyOutput(msg) {
-        document.getElementById('pyOutputBox').textContent = msg;
-    }
-
-    async function ensurePyodide() {
-        if (pyodideInstance) return pyodideInstance;
-        if (pyodideLoading) return pyodideLoading;
-
-        pyodideLoading = new Promise((resolve, reject) => {
-            if (window.loadPyodide) {
-                window.loadPyodide().then(resolve).catch(reject);
-                return;
-            }
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
-            s.onload = async () => {
-                try {
-                    const py = await window.loadPyodide();
-                    resolve(py);
-                } catch (e) {
-                    reject(e);
-                }
-            };
-            s.onerror = () => reject(new Error('A Pyodide Python motor nem töltődött be (ellenőrizd az internetkapcsolatot).'));
-            document.head.appendChild(s);
-        });
-
-        pyodideInstance = await pyodideLoading;
-        return pyodideInstance;
-    }
-
-    async function runPythonCode() {
-        const code = document.getElementById('pyCodeBox').value;
-        if (!code.trim()) {
-            setPyOutput('⚠️ Üres a Python kód mező.');
-            return;
-        }
-        setPyOutput('⏳ Python motor indítása és futtatás...');
-        try {
-            const py = await ensurePyodide();
-            const logs = [];
-            py.setStdout({ batched: (line) => logs.push(line) });
-            py.setStderr({ batched: (line) => logs.push('[STDERR] ' + line) });
-
-            const result = await py.runPythonAsync(code);
-            let out = logs.join('\n');
-            if (result !== undefined && result !== null) {
-                out += (out ? '\n' : '') + '=> ' + String(result);
-            }
-            setPyOutput(out || '✅ Sikeresen lefutott (nem volt print kimenet).');
-        } catch (err) {
-            setPyOutput('❌ Python futási hiba:\n' + (err.message || String(err)));
-        }
-    }
-
-    function loadPyPreset(kind) {
-        if (kind === 'synth') {
-            document.getElementById('pyCodeBox').value =
-`import js
-import asyncio
-
-async def szinti_dallam():
-    hangok = [
-        ("C4", 261.63),
-        ("E4", 329.63),
-        ("G4", 392.00),
-        ("A4", 440.00),
-        ("C5", 523.25)
-    ]
-    for nev, hz in hangok:
-        print(f"Lejátszás: {nev} ({hz} Hz)")
-        js.play_tone(hz, 0.35)
-        await asyncio.sleep(0.28)
-    print("Dallam kész!")
-
-await szinti_dallam()`;
-        } else {
-            document.getElementById('pyCodeBox').value =
-`adatok = [12, 25, 38, 45, 60]
-atlag = sum(adatok) / len(adatok)
-print("Számok:", adatok)
-print("Összeg:", sum(adatok))
-print(f"Átlag: {atlag:.2f}")`;
-        }
-    }
-
-    function clearEditorCode(textareaId) {
-        const el = document.getElementById(textareaId);
-        if (!el) return;
-        el.value = '';
-        el.focus();
-    }
-
-    function copyPyToBuilder() {
-        document.getElementById('sourceLang').value = 'python';
-        document.getElementById('appName').value = 'NexaPython App';
-        document.getElementById('pkgId').value = 'hu.nexaforge.pythonapp';
-        document.getElementById('codeInput').value = document.getElementById('pyCodeBox').value;
-        switchTab('home');
-        document.getElementById('builderCard').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function downloadPyFile() {
-        const code = document.getElementById('pyCodeBox').value;
-        const blob = new Blob([code], { type: 'text/x-python;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'nexaforge_script.py';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    }
-
-    // --- ALAP BEÁLLÍTÁSOK & NAVIGÁCIÓ ---
-    let latestRunUrl = '';
-    let latestRunId = null;
-    let pollTimer = null;
-    let currentTab = 'home';
-    let previousTab = 'home';
-
-    document.getElementById('ghUser').value = localStorage.getItem('nf_ghUser') || '';
-    document.getElementById('ghRepo').value = localStorage.getItem('nf_ghRepo') || 'vortex-app';
-    document.getElementById('ghToken').value = localStorage.getItem('nf_ghToken') || '';
-    document.getElementById('geminiKey').value = localStorage.getItem('nf_geminiKey') || '';
-
-    if (localStorage.getItem('nexaforge_dark') === '1') {
-        document.body.classList.add('dark');
-    }
-
-    function updateGhChip() {
-        const u = localStorage.getItem('nf_ghUser');
-        const t = localStorage.getItem('nf_ghToken');
-        document.getElementById('ghStatusChip').innerText = (u && t) ? `✅ GitHub: ${u}` : '🔌 GitHub: Nincs beállítva';
-    }
-    updateGhChip();
-
-    function switchTab(tab, recordHistory = true) {
-        if (!document.getElementById('tab-' + tab)) return;
-        if (recordHistory && tab !== currentTab) {
-            previousTab = currentTab;
-        }
-        currentTab = tab;
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById('tab-' + tab)?.classList.add('active');
-        document.getElementById('nav-' + tab)?.classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function goBackTab() {
-        if (previousTab && previousTab !== currentTab) {
-            const target = previousTab;
-            previousTab = currentTab;
-            switchTab(target, false);
-        } else if (currentTab !== 'home') {
-            switchTab('home', false);
-        } else if (window.history.length > 1) {
-            window.history.back();
-        }
-    }
-
-    function toggleTheme() {
-        document.body.classList.toggle('dark');
-        localStorage.setItem('nexaforge_dark', document.body.classList.contains('dark') ? '1' : '0');
-    }
-
-    function openBuilder(mode) {
-        switchTab('home');
-        document.getElementById('websiteBox').style.display = (mode === 'website') ? 'block' : 'none';
-        if (mode === 'kotlin') document.getElementById('sourceLang').value = 'kotlin';
-        else if (mode === 'termux') document.getElementById('sourceLang').value = 'termux';
-        else if (mode === 'python') document.getElementById('sourceLang').value = 'python';
-        else document.getElementById('sourceLang').value = 'html';
-        document.getElementById('builderCard').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function setBuildStatusBox(text, isError = false) {
-        const st = document.getElementById('buildStatus');
-        st.style.display = 'block';
-        st.classList.toggle('error', isError);
-        st.textContent = text;
-    }
-
-    function previewApp() {
-        const lang = document.getElementById('sourceLang').value;
-        const raw = document.getElementById('codeInput').value.trim();
-        if (!raw) return alert('Előbb tölts be vagy írj be kódot!');
-
-        if (lang === 'python') {
-            document.getElementById('pyCodeBox').value = raw;
-            switchTab('python');
-            runPythonCode();
-            return;
-        }
-        const frame = document.getElementById('previewFrame');
-        frame.style.display = 'block';
-        frame.srcdoc = raw;
-    }
-
-    function downloadSourceFile() {
-        const lang = document.getElementById('sourceLang').value;
-        const raw = document.getElementById('codeInput').value.trim();
-        if (!raw) return alert('Nincs letölthető kód!');
-        const ext = lang === 'python' ? 'py' : (lang === 'kotlin' ? 'kt' : (lang === 'termux' ? 'sh' : 'html'));
-        const blob = new Blob([raw], { type: 'text/plain;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `nexaforge_app.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    }
-
-    function handleFileSelect(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (/\.py$/i.test(file.name)) document.getElementById('sourceLang').value = 'python';
-        else if (/\.kt$/i.test(file.name)) document.getElementById('sourceLang').value = 'kotlin';
-        else if (/\.sh$/i.test(file.name)) document.getElementById('sourceLang').value = 'termux';
-        else document.getElementById('sourceLang').value = 'html';
-        const reader = new FileReader();
-        reader.onload = ev => { document.getElementById('codeInput').value = ev.target.result; };
-        reader.readAsText(file);
-    }
-
-    function wrapWebsite() {
-        const url = document.getElementById('webUrl').value.trim();
-        if (!url) return;
-        document.getElementById('codeInput').value = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body,html{margin:0;height:100%;}iframe{width:100%;height:100%;border:none;}</style></head><body><iframe src="${url}"></iframe></body></html>`;
-    }
-
-    function loadTemplate(type) {
-        if (type === 'synth') {
-            document.getElementById('sourceLang').value = 'html';
-            document.getElementById('appName').value = 'NexaSzinti Pro';
-            document.getElementById('pkgId').value = 'hu.nexaforge.szinti';
-            document.getElementById('codeInput').value = `<!DOCTYPE html>
-<html lang="hu">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>NexaSzinti Pro</title>
-<style>
-  body { font-family: sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 16px; text-align: center; }
-  h2 { color: #38bdf8; margin-bottom: 6px; }
-  .controls { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
-  select, input[type=range] { padding: 8px; border-radius: 8px; background: #1e293b; color: #fff; border: 1px solid #334155; }
-  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 480px; margin: 16px auto; }
-  button.key { padding: 24px 8px; font-size: 15px; font-weight: bold; border-radius: 12px; border: none; background: linear-gradient(180deg, #0284c7, #0d9488); color: #fff; cursor: pointer; }
-  button.key:active { transform: scale(0.95); opacity: 0.85; }
-</style>
-</head>
-<body>
-  <h2>🎹 NexaSzinti Pro</h2>
-  <div class="controls">
-    <select id="wave">
-      <option value="sawtooth">Sawtooth</option>
-      <option value="square">Square</option>
-      <option value="triangle">Triangle</option>
-      <option value="sine">Sine</option>
-    </select>
-    <label>Szűrő: <input type="range" id="cutoff" min="200" max="4000" value="1800"></label>
+  <!-- 1. Ki vagyok én? -->
+  <div id="who-am-i">
+    <h2>Ki használja ezt a telefont?</h2>
+    <p style="text-align:center; color:#64748b; font-size:14px; margin-top:0;">Csak az első indításkor kell kiválasztani</p>
+    <div id="role-buttons" class="role-grid"></div>
   </div>
-  <div class="keys">
-    <button class="key" onclick="tone(130.81)">C3</button>
-    <button class="key" onclick="tone(146.83)">D3</button>
-    <button class="key" onclick="tone(164.81)">E3</button>
-    <button class="key" onclick="tone(196.00)">G3</button>
-    <button class="key" onclick="tone(261.63)">C4</button>
-    <button class="key" onclick="tone(293.66)">D4</button>
-    <button class="key" onclick="tone(329.63)">E4</button>
-    <button class="key" onclick="tone(392.00)">G4</button>
-    <button class="key" onclick="tone(440.00)">A4</button>
-    <button class="key" onclick="tone(493.88)">B4</button>
-    <button class="key" onclick="tone(523.25)">C5</button>
-    <button class="key" onclick="tone(659.25)">E5</button>
+
+  <!-- 2. Fő képernyő -->
+  <div id="app">
+    <h2 id="header-title">Családi Vonal</h2>
+    <div id="status">Csatlakozás...</div>
+
+    <div class="section-label">Kit szeretnél elérni?</div>
+    <div id="contacts"></div>
+
+    <div class="call-controls">
+      <button id="audio-btn" class="btn-audio" onclick="startCall(false)" disabled>📞 Hang</button>
+      <button id="video-btn" class="btn-video" onclick="startCall(true)" disabled>📹 Videó</button>
+      <button id="hangup-btn" class="btn-danger" onclick="endCall()" disabled>✖ Bont</button>
+    </div>
+
+    <!-- Videóhívás felület -->
+    <div id="video-container">
+      <video id="remote-video" autoplay playsinline></video>
+      <video id="local-video" autoplay playsinline muted></video>
+    </div>
+
+    <audio id="remote-audio" autoplay playsinline></audio>
+
+    <div id="messages"></div>
+
+    <div class="chat-input-area">
+      <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
+      <button class="btn-icon" onclick="document.getElementById('img-input').click()" title="Kép küldése">📷</button>
+      <input type="text" id="chat-input" placeholder="Üzenet írása..." onkeypress="if(event.key==='Enter') sendMsg()">
+      <button id="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+
+    <div class="reset-link" onclick="resetMe()">Név módosítása ezen a telefonon</div>
   </div>
+
   <script>
-    let ctx;
-    function tone(f) {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      const o = ctx.createOscillator();
-      const flt = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-      o.type = document.getElementById('wave').value;
-      o.frequency.value = f;
-      flt.type = 'lowpass';
-      flt.frequency.value = document.getElementById('cutoff').value;
-      g.gain.setValueAtTime(0.3, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-      o.connect(flt); flt.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.62);
-    }
-  <\/script>
-</body>
-</html>`;
-            switchTab('home');
-            previewApp();
-        } else if (type === 'kotlin') {
-            document.getElementById('sourceLang').value = 'kotlin';
-            document.getElementById('appName').value = 'Bluetooth Párosító';
-            document.getElementById('pkgId').value = 'hu.nexaforge.btpair';
-            document.getElementById('codeInput').value = `package hu.nexaforge.btpair\n\nimport android.os.Bundle\nimport android.widget.TextView\nimport androidx.appcompat.app.AppCompatActivity\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(TextView(this).apply { text = "Bluetooth modul kész" })\n    }\n}`;
-            switchTab('home');
-        }
+    // Ezt írd át egy saját, egyedi szóra, hogy csak a család találja meg egymást!
+    const CSALAD_KULCS = 'csaladi-vonal-2026-titkos';
+
+    // Névsor (szabadon bővíthető vagy átírható)
+    const CSALADTAGOK = [
+      { id: 'en', label: 'Én' },
+      { id: 'parom', label: 'Párom' },
+      { id: 'anyu', label: 'Anyu' },
+      { id: 'fater', label: 'Fater' },
+      { id: 'noverem', label: 'Nővérem' },
+      { id: 'sogorom', label: 'Sógorom' },
+      { id: 'ocsem1', label: 'Öcsém 1' },
+      { id: 'ocsem2', label: 'Öcsém 2' }
+    ];
+
+    let peer = null;
+    let currentCall = null;
+    let localStream = null;
+    let wakeLock = null;
+    let connections = {};
+    let me = localStorage.getItem('family_me');
+    let selectedTarget = null;
+
+    const statusEl = document.getElementById('status');
+    const messagesEl = document.getElementById('messages');
+    const audioBtn = document.getElementById('audio-btn');
+    const videoBtn = document.getElementById('video-btn');
+    const hangupBtn = document.getElementById('hangup-btn');
+    const videoContainer = document.getElementById('video-container');
+
+    // Választógombok kirajzolása
+    const roleButtonsEl = document.getElementById('role-buttons');
+    CSALADTAGOK.forEach(person => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-member';
+      btn.textContent = person.label;
+      btn.onclick = () => {
+        localStorage.setItem('family_me', person.id);
+        startApp(person.id);
+      };
+      roleButtonsEl.appendChild(btn);
+    });
+
+    if (me && CSALADTAGOK.some(p => p.id === me)) {
+      startApp(me);
     }
 
-    function saveSettings() {
-        localStorage.setItem('nf_ghUser', document.getElementById('ghUser').value.trim());
-        localStorage.setItem('nf_ghRepo', document.getElementById('ghRepo').value.trim());
-        localStorage.setItem('nf_ghToken', document.getElementById('ghToken').value.trim());
-        updateGhChip();
-        alert('✅ GitHub adatok elmentve!');
+    function resetMe() {
+      localStorage.removeItem('family_me');
+      location.reload();
     }
 
-    function saveAiKey() {
-        localStorage.setItem('nf_geminiKey', document.getElementById('geminiKey').value.trim());
-        alert('✅ AI kulcs elmentve!');
+    function getLabel(id) {
+      const found = CSALADTAGOK.find(p => p.id === id);
+      return found ? found.label : id;
     }
 
-    async function runAiGenerate() {
-        const key = document.getElementById('geminiKey').value.trim();
-        const prompt = document.getElementById('aiPrompt').value.trim();
-        const st = document.getElementById('aiStatus');
-        if (!key || !prompt) return alert('Add meg az API kulcsot és a leírást!');
-        st.style.display = 'block';
-        st.textContent = '⏳ AI generálás...';
-        try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: 'Írj tiszta, futtatható kódot magyarázat és markdown keret nélkül a következő kérésre: ' + prompt }] }] })
-            });
-            const data = await res.json();
-            let text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            text = text.replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '').trim();
-            if (/^\s*(import |def |print\(|for |while )/m.test(text) && !/<html/i.test(text)) {
-                document.getElementById('pyCodeBox').value = text;
-                st.textContent = '✅ Python kód elkészült!';
-                switchTab('python');
-            } else {
-                document.getElementById('codeInput').value = text;
-                st.textContent = '✅ Kész!';
-                switchTab('home');
-            }
-        } catch (err) {
-            st.classList.add('error');
-            st.textContent = '❌ Hiba: ' + err.message;
-        }
+    function toPeerId(memberId) {
+      return `${CSALAD_KULCS}-${memberId}`;
     }
 
-    function toBase64(str) {
-        const bytes = new TextEncoder().encode(String(str));
-        let bin = '';
-        for (let i = 0; i < bytes.length; i += 0x8000) {
-            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-        }
-        return btoa(bin);
-    }
+    function startApp(myMemberId) {
+      me = myMemberId;
+      document.getElementById('who-am-i').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      document.getElementById('header-title').textContent = `Családi Vonal (${getLabel(me)})`;
 
-    async function ghApiJson(url, token, options = {}) {
-        const res = await fetch(url, {
-            ...options,
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json',
-                'X-GitHub-Api-Version': '2022-11-28',
-                ...(options.headers || {})
-            }
+      renderContacts();
+
+      peer = new Peer(toPeerId(me));
+
+      peer.on('open', () => {
+        statusEl.textContent = '🟢 Online – Készen áll';
+        CSALADTAGOK.forEach(person => {
+          if (person.id !== me) {
+            ensureDataConnection(person.id, false);
+          }
         });
-        const raw = await res.text();
-        let data = null;
-        try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${data?.message || raw}`);
-        return data;
-    }
+      });
 
-    async function upsertRepoFile(user, repo, token, path, base64Content, message) {
-        let sha = null;
-        try {
-            const existing = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/${path}`, token);
-            sha = existing?.sha || null;
-        } catch (err) {
-            if (!String(err.message).includes('HTTP 404')) throw err;
+      peer.on('error', (err) => {
+        if (err.type !== 'peer-unavailable') {
+          statusEl.textContent = '🔴 Kapcsolati hiba: ' + err.type;
         }
-        const body = { message, content: base64Content };
-        if (sha) body.sha = sha;
-        await ghApiJson(`https://api.github.com/repos/${user}/${repo}/contents/${path}`, token, {
-            method: 'PUT',
-            body: JSON.stringify(body)
-        });
-    }
+      });
 
-    function renderRunState(run, user, repo, sourceLang) {
-        latestRunUrl = run?.html_url || `https://github.com/${user}/${repo}/actions`;
-        latestRunId = run?.id || null;
-        const status = run?.status ?? '?';
-        const conclusion = run?.conclusion ?? 'running';
-        const isDone = status === 'completed';
-        const isFailed = conclusion === 'failure' || conclusion === 'cancelled';
-
-        setBuildStatusBox(
-            `${isFailed ? '❌' : (isDone ? '✅' : '⏳')} 3/3 Workflow állapot: ${status} | Conclusion: ${conclusion}\n` +
-            `Nyelv: ${sourceLang.toUpperCase()} | Run: #${run?.run_number ?? '?'} (${user}/${repo})\n` +
-            `Link: ${latestRunUrl}`,
-            isFailed
-        );
-
-        document.getElementById('buildActionCard').style.display = 'block';
-        document.getElementById('btnOpenGitHubRun').href = latestRunUrl;
-    }
-
-    async function refreshBuildStatus(manualClick = false) {
-        const user = localStorage.getItem('nf_ghUser')?.trim();
-        const repo = (localStorage.getItem('nf_ghRepo') || 'vortex-app').trim();
-        const token = localStorage.getItem('nf_ghToken')?.trim();
-        const sourceLang = document.getElementById('sourceLang').value;
-        if (!user || !token) return alert('Előbb állítsd be a GitHub adatokat a Settings fülön!');
+      // Bejövő hívás (hang vagy videó)
+      peer.on('call', async (call) => {
+        const callerId = call.peer.replace(`${CSALAD_KULCS}-`, '');
+        const isVideo = call.metadata && call.metadata.video === true;
+        selectTarget(callerId);
+        statusEl.textContent = `📲 Bejövő ${isVideo ? 'videóhívás' : 'hanghívás'}: ${getLabel(callerId)}...`;
 
         try {
-            const runsRes = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/actions/workflows/build-apk.yml/runs?per_page=1`, token);
-            const run = runsRes?.workflow_runs?.[0];
-            if (run) {
-                renderRunState(run, user, repo, sourceLang);
-                if (run.status === 'completed' && pollTimer) {
-                    clearInterval(pollTimer);
-                    pollTimer = null;
-                }
-            } else if (manualClick) {
-                setBuildStatusBox('ℹ️ Még nem található futás a repóban.', false);
-            }
-        } catch (err) {
-            setBuildStatusBox('❌ Hiba a frissítésnél:\n' + err.message, true);
-        }
-    }
-
-    async function downloadLatestArtifact() {
-        const user = localStorage.getItem('nf_ghUser')?.trim();
-        const repo = (localStorage.getItem('nf_ghRepo') || 'vortex-app').trim();
-        const token = localStorage.getItem('nf_ghToken')?.trim();
-        if (!user || !token || !latestRunId) {
-            if (latestRunUrl) window.location.href = latestRunUrl;
-            return;
-        }
-        setBuildStatusBox('⏳ ZIP csomag letöltése...', false);
-        try {
-            const artRes = await ghApiJson(`https://api.github.com/repos/${user}/${repo}/actions/runs/${latestRunId}/artifacts`, token);
-            const art = artRes?.artifacts?.[0];
-            if (!art) {
-                setBuildStatusBox('⚠️ Nincs Artifact ennél a futásnál. Nyisd meg a zöld GitHub gombbal!', true);
-                return;
-            }
-            const dlRes = await fetch(art.archive_download_url, {
-                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
-            });
-            if (!dlRes.ok) throw new Error('HTTP ' + dlRes.status);
-            const blob = await dlRes.blob();
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `nexaforge_${art.name}_run${latestRunId}.zip`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setBuildStatusBox(`✅ Letöltés elindítva: nexaforge_${art.name}_run${latestRunId}.zip`, false);
-        } catch (err) {
-            setBuildStatusBox(`ℹ️ A böngésző blokkolta a közvetlen letöltést (${err.message}). Átirányítás a GitHub futásra...`, false);
-            window.location.href = latestRunUrl;
-        }
-    }
-
-    async function buildApkNow() {
-        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-        const user = localStorage.getItem('nf_ghUser')?.trim();
-        const repo = (localStorage.getItem('nf_ghRepo') || 'vortex-app').trim();
-        const token = localStorage.getItem('nf_ghToken')?.trim();
-        const appName = document.getElementById('appName').value.trim() || 'NexaSzinti Pro';
-        const pkgId = document.getElementById('pkgId').value.trim() || 'hu.nexaforge.szinti';
-        const sourceLang = document.getElementById('sourceLang').value || 'html';
-        const rawCode = document.getElementById('codeInput').value.trim();
-
-        if (!user || !token) return setBuildStatusBox('⚠️ Add meg a GitHub felhasználónevet és tokent a Settings fülön!', true);
-        if (!rawCode) return setBuildStatusBox('❌ Üres a forráskód mező!', true);
-
-        try {
-            setBuildStatusBox('⏳ 1/3 Fájlok feltöltése...', false);
-            const htmlPayload = sourceLang === 'html'
-                ? rawCode
-                : `<!DOCTYPE html><html><body><pre>${rawCode.replace(/</g, '&lt;')}</pre></body></html>`;
-            await upsertRepoFile(user, repo, token, 'www/index.html', toBase64(htmlPayload), `Build: ${appName}`);
-
-            if (sourceLang === 'kotlin') {
-                await upsertRepoFile(user, repo, token, 'www/MainActivity.kt', toBase64(rawCode), `Kotlin: ${appName}`);
-            } else if (sourceLang === 'python') {
-                await upsertRepoFile(user, repo, token, 'www/main.py', toBase64(rawCode), `Python: ${appName}`);
-            }
-
-            setBuildStatusBox('⚙️ 2/3 Workflow indítása...', false);
-            await ghApiJson(`https://api.github.com/repos/${user}/${repo}/actions/workflows/build-apk.yml/dispatches`, token, {
-                method: 'POST',
-                body: JSON.stringify({
-                    ref: 'main',
-                    inputs: { app_name: appName, package_id: pkgId, build_format: 'apk', source_language: sourceLang }
-                })
-            });
-
-            await new Promise(r => setTimeout(r, 2500));
-            await refreshBuildStatus(false);
-            pollTimer = setInterval(() => refreshBuildStatus(false), 6000);
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+            video: isVideo ? { facingMode: 'user' } : false
+          });
+          call.answer(localStream);
+          setupCall(call, callerId, isVideo);
+          requestWakeLock();
         } catch (e) {
-            setBuildStatusBox('❌ Hiba:\n' + e.message, true);
+          alert('Nem sikerült elérni a kamerát vagy a mikrofont! Ellenőrizd az app jogosultságait.');
         }
+      });
+
+      // Bejövő adatkapcsolat (szöveg + kép)
+      peer.on('connection', (conn) => {
+        const senderId = conn.peer.replace(`${CSALAD_KULCS}-`, '');
+        registerConnection(senderId, conn);
+      });
     }
 
-    // Kezdő tartalmak betöltése
-    loadPyPreset('synth');
-    loadTemplate('synth');
-    document.getElementById('previewFrame').style.display = 'none';
-</script>
+    function renderContacts() {
+      const contactsEl = document.getElementById('contacts');
+      contactsEl.innerHTML = '';
+
+      CSALADTAGOK.filter(p => p.id !== me).forEach(person => {
+        const chip = document.createElement('div');
+        chip.className = 'contact-chip' + (selectedTarget === person.id ? ' selected' : '');
+        chip.id = `chip-${person.id}`;
+
+        const isOnline = !!(connections[person.id] && connections[person.id].open);
+        chip.innerHTML = `<span class="dot ${isOnline ? 'online' : ''}" id="dot-${person.id}"></span>${person.label}`;
+        chip.onclick = () => {
+          selectTarget(person.id);
+          ensureDataConnection(person.id, false);
+        };
+        contactsEl.appendChild(chip);
+      });
+    }
+
+    function selectTarget(targetId) {
+      selectedTarget = targetId;
+      document.querySelectorAll('.contact-chip').forEach(el => el.classList.remove('selected'));
+      const activeChip = document.getElementById(`chip-${targetId}`);
+      if (activeChip) activeChip.classList.add('selected');
+      if (!currentCall) {
+        audioBtn.disabled = !selectedTarget;
+        videoBtn.disabled = !selectedTarget;
+      }
+    }
+
+    function registerConnection(memberId, conn) {
+      connections[memberId] = conn;
+      updateOnlineDot(memberId, conn.open);
+
+      conn.on('open', () => updateOnlineDot(memberId, true));
+
+      conn.on('data', (payload) => {
+        updateOnlineDot(memberId, true);
+        if (typeof payload === 'object' && payload.type === 'image') {
+          addImageMessage(getLabel(memberId), payload.data, 'partner');
+        } else {
+          const text = typeof payload === 'object' ? payload.text : payload;
+          addMessage(getLabel(memberId), text, 'partner');
+        }
+      });
+
+      conn.on('close', () => updateOnlineDot(memberId, false));
+    }
+
+    function updateOnlineDot(memberId, online) {
+      const dot = document.getElementById(`dot-${memberId}`);
+      if (dot) dot.classList.toggle('online', !!online);
+    }
+
+    function ensureDataConnection(memberId, showNotOnlineMsg = true) {
+      if (connections[memberId] && connections[memberId].open) {
+        return connections[memberId];
+      }
+      const conn = peer.connect(toPeerId(memberId));
+      conn.on('open', () => registerConnection(memberId, conn));
+      conn.on('error', () => {
+        if (showNotOnlineMsg) {
+          statusEl.textContent = `🟡 ${getLabel(memberId)} most nincs online`;
+        }
+      });
+      return conn;
+    }
+
+    async function startCall(withVideo) {
+      if (!selectedTarget) return;
+      statusEl.textContent = `📞 ${withVideo ? 'Videóhívás' : 'Hanghívás'}: ${getLabel(selectedTarget)}...`;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: withVideo ? { facingMode: 'user' } : false
+        });
+        const call = peer.call(toPeerId(selectedTarget), localStream, { metadata: { video: withVideo } });
+        setupCall(call, selectedTarget, withVideo);
+        ensureDataConnection(selectedTarget, false);
+        requestWakeLock();
+      } catch (e) {
+        alert('Kamera/Mikrofon hiba: ' + e.message);
+        statusEl.textContent = '🟢 Online';
+      }
+    }
+
+    function setupCall(call, partnerId, isVideo) {
+      currentCall = call;
+      audioBtn.disabled = true;
+      videoBtn.disabled = true;
+      hangupBtn.disabled = false;
+
+      if (isVideo) {
+        videoContainer.style.display = 'block';
+        document.getElementById('local-video').srcObject = localStream;
+      }
+
+      call.on('stream', (remoteStream) => {
+        statusEl.textContent = `🗣️ Hívásban: ${getLabel(partnerId)}`;
+        if (isVideo) {
+          document.getElementById('remote-video').srcObject = remoteStream;
+        } else {
+          document.getElementById('remote-audio').srcObject = remoteStream;
+        }
+      });
+
+      call.on('close', () => cleanupCall());
+    }
+
+    function endCall() {
+      if (currentCall) currentCall.close();
+      cleanupCall();
+    }
+
+    function cleanupCall() {
+      if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+      }
+      currentCall = null;
+      videoContainer.style.display = 'none';
+      document.getElementById('local-video').srcObject = null;
+      document.getElementById('remote-video').srcObject = null;
+      document.getElementById('remote-audio').srcObject = null;
+
+      audioBtn.disabled = !selectedTarget;
+      videoBtn.disabled = !selectedTarget;
+      hangupBtn.disabled = true;
+      statusEl.textContent = '🟢 Online';
+      if (wakeLock) { wakeLock.release(); wakeLock = null; }
+    }
+
+    function sendPayload(payload) {
+      const conn = ensureDataConnection(selectedTarget, true);
+      if (conn && conn.open) {
+        conn.send(payload);
+      } else {
+        setTimeout(() => {
+          if (connections[selectedTarget] && connections[selectedTarget].open) {
+            connections[selectedTarget].send(payload);
+          }
+        }, 700);
+      }
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!selectedTarget) {
+        alert('Előbb válassz ki a listából valakit, akinek írsz!');
+        return;
+      }
+
+      sendPayload({ type: 'text', text: text });
+      addMessage(`Én → ${getLabel(selectedTarget)}`, text, 'me');
+      input.value = '';
+    }
+
+    // Kép kiválasztása és automatikus tömörítése küldés előtt
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!selectedTarget) {
+        alert('Előbb válassz ki a listából valakit, akinek képet küldesz!');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800; // Mobilnet-barát méret
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          sendPayload({ type: 'image', data: compressedDataUrl });
+          addImageMessage(`Én → ${getLabel(selectedTarget)}`, compressedDataUrl, 'me');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function addMessage(senderLabel, text, type) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + type;
+      div.innerHTML = `<div class="msg-meta">${senderLabel}</div>${escapeHtml(text)}`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function addImageMessage(senderLabel, imgDataUrl, type) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + type;
+      div.innerHTML = `<div class="msg-meta">${senderLabel}</div><img src="${imgDataUrl}" class="chat-img">`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {}
+    }
+  </script>
 </body>
 </html>
