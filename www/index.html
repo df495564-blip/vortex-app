@@ -92,10 +92,10 @@
   </style>
 
 <meta name="theme-color" content="#ffffff">
-<meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":true,"zoom":true,"extLinks":"inside","backTwice":true,"edgeSwipe":true,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":51},"permissions":{"askFirst":true,"internet":true,"camera":true,"mic":true,"location":true,"approxLoc":true,"vibrate":true,"notify":true,"alarm":true}}'>
+<meta name="vortex-config" content='{"display":{"accent":"#3b82f6","status":"#ffffff","nav":"#8b5cf6","bg":"#ffffff","darkBg":false,"orientation":"system"},"splash":{"enabled":true,"logoSize":"96","corner":"24","tagline":"","loader":"none","time":1},"menus":{"toolbar":false,"title":"","tbColor":"#3b82f6","back":true,"refresh":true,"home":true,"share":true,"bottomTabs":[],"drawer":true,"drawerTitle":"","drawerSub":""},"webview":{"pull":true,"hideScroll":false,"zoom":false,"extLinks":"browser","backTwice":true,"edgeSwipe":false,"mixed":"compatible","backHistory":true,"httpBridge":true,"timeout":25},"permissions":{"askFirst":true,"internet":true,"camera":true,"mic":true,"location":true,"approxLoc":true,"vibrate":true,"notify":true,"alarm":true}}'>
 <style>
   :root { --vortex-accent: #3b82f6; --vortex-bg: #ffffff; }
-  ::-webkit-scrollbar{display:none;} body{-ms-overflow-style:none;scrollbar-width:none;}
+  
   
   #vx-splash {
     position:fixed; inset:0; z-index:999999; background:#ffffff;
@@ -128,7 +128,7 @@
 <body>
 
 <div id="vx-splash">
-  <div id="vx-splash-logo"><span>ME</span></div>
+  <div id="vx-splash-logo"><span>GÉ</span></div>
   
   
   
@@ -256,22 +256,6 @@
       return `${CSALAD_KULCS}-${memberId}`;
     }
 
-    async function probeMediaPermissionOnStart() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        addSystemMessage('A böngésző/WebView nem támogatja a médiaelérést.');
-        return;
-      }
-      try {
-        // Rövid tesztfolyam a mikrofonhoz (nem blokkolja az indítást, ha már engedélyezve van)
-        const testStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        testStream.getTracks().forEach(t => t.stop());
-      } catch (err) {
-        if (err && err.name === 'NotAllowedError') {
-          addSystemMessage('Figyelem: A mikrofon/kamera engedély jelenleg nincs megadva (Permission denied). Engedélyezd az app beállításaiban vagy az APK-készítőben.');
-        }
-      }
-    }
-
     function startApp(myMemberId) {
       me = myMemberId;
       document.getElementById('who-am-i').style.display = 'none';
@@ -279,7 +263,6 @@
       document.getElementById('header-title').textContent = `Családi Vonal (${getLabel(me)})`;
 
       renderContacts();
-      probeMediaPermissionOnStart();
 
       peer = new Peer(toPeerId(me));
 
@@ -304,7 +287,6 @@
         const isVideo = !!(call.metadata && call.metadata.video === true);
         selectTarget(callerId);
 
-        // Visszajelzés a hívónak, hogy megérkezett/láttuk a hívást
         sendToMember(callerId, { type: 'call-seen', from: me, video: isVideo });
 
         pendingIncomingCall = { call, callerId, isVideo };
@@ -389,7 +371,6 @@
 
       conn.on('open', () => {
         updateOnlineDot(memberId, true);
-        // Ha a fül látható és nem minimalizált, jelezzük, hogy látjuk a bejövőket
         if (!document.hidden) {
           conn.send({ type: 'seen-all', from: me });
         }
@@ -482,7 +463,6 @@
         sendToMember(targetId, { type: 'call-ping', video: withVideo, from: me });
         requestWakeLock();
 
-        // Ha 25 másodperc alatt nem veszi fel vagy nem épül fel a hívás, visszajelzést adunk
         clearCallTimer();
         callTimeoutTimer = setTimeout(() => {
           if (currentCall && !currentCall.open) {
@@ -560,7 +540,7 @@
       const msgId = `m_${Date.now()}_${++msgCounter}`;
       const isConnectedNow = !!(connections[selectedTarget] && connections[selectedTarget].open);
       addMessage(`Én → ${getLabel(selectedTarget)}`, text, 'me', msgId,
-        isConnectedNow ? '✓ Továbbítva (nem biztos még, hogy megnyitotta)' : '⏳ Várakozás (ha nincs online, később nem kézbesíti a rendszer)'
+        isConnectedNow ? '✓ Továbbítva' : '⏳ Várakozás'
       );
 
       sendToMember(selectedTarget, { type: 'text', text: text, msgId: msgId });
