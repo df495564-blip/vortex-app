@@ -1,6 +1,6 @@
 {
-  "appName": "Messaru",
-  "pkgId": "Messaru",
+  "appName": "Gépjármű Napló",
+  "pkgId": "hu.sajat.gepjarmunaplo",
   "buildFormat": "apk",
   "display": {
     "accent": "#3b82f6",
@@ -33,15 +33,15 @@
   },
   "webview": {
     "pull": true,
-    "hideScroll": true,
-    "zoom": true,
-    "extLinks": "inside",
+    "hideScroll": false,
+    "zoom": false,
+    "extLinks": "browser",
     "backTwice": true,
-    "edgeSwipe": true,
+    "edgeSwipe": false,
     "mixed": "compatible",
     "backHistory": true,
     "httpBridge": true,
-    "timeout": 51
+    "timeout": 25
   },
   "permissions": {
     "askFirst": true,
