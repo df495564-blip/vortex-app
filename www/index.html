@@ -9,7 +9,7 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 14px; background: #f2f4f8; color: #1c1e21; display: flex; flex-direction: column; height: 100vh; }
     h2 { margin: 0 0 6px 0; text-align: center; font-weight: 700; color: #0f172a; font-size: 20px; }
-    #status { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 10px; font-weight: 500; }
+    #status { text-align: center; font-size: 13px; color: #475569; margin-bottom: 10px; font-weight: 600; }
 
     /* Ki vagyok én választó */
     #who-am-i { display: flex; flex-direction: column; gap: 12px; margin-top: 8%; overflow-y: auto; }
@@ -34,6 +34,17 @@
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
     .dot.online { background: #16a34a; }
 
+    /* Bejövő hívás sáv */
+    #incoming-banner {
+      display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #78350f;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    #incoming-text { font-size: 14px; font-weight: 700; }
+    .incoming-actions { display: flex; gap: 6px; }
+    .btn-accept { background: #16a34a; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+    .btn-decline { background: #dc2626; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+
     /* Hívás gombok */
     .call-controls { display: flex; gap: 8px; margin-bottom: 10px; }
     button { border: none; border-radius: 12px; padding: 12px 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
@@ -45,14 +56,14 @@
 
     /* Videó ablak */
     #video-container {
-      display: none; position: relative; width: 100%; height: 230px; background: #0f172a;
+      display: none; position: relative; width: 100%; height: 220px; background: #0f172a;
       border-radius: 14px; overflow: hidden; margin-bottom: 10px; flex-shrink: 0;
     }
     #remote-video { width: 100%; height: 100%; object-fit: cover; }
     #local-video {
       position: absolute; bottom: 10px; right: 10px; width: 75px; height: 105px;
       object-fit: cover; border-radius: 10px; border: 2px solid #ffffff; background: #1e293b;
-      transform: scaleX(-1); /* Tükörkép a saját kamerán */
+      transform: scaleX(-1);
     }
 
     /* Chat */
@@ -60,10 +71,12 @@
       flex: 1; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
       padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
     }
-    .msg { padding: 10px 14px; border-radius: 16px; max-width: 82%; word-wrap: break-word; font-size: 15px; line-height: 1.4; }
+    .msg { padding: 10px 14px; border-radius: 16px; max-width: 84%; word-wrap: break-word; font-size: 15px; line-height: 1.4; }
     .msg-meta { font-size: 11px; opacity: 0.75; margin-bottom: 4px; font-weight: 600; }
+    .msg-receipt { font-size: 11px; margin-top: 4px; text-align: right; font-weight: 600; opacity: 0.9; }
     .msg.me { background: #2563eb; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
     .msg.partner { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #e2e8f0; }
+    .msg.system { background: #f8fafc; color: #475569; align-self: center; border: 1px dashed #cbd5e1; font-size: 13px; max-width: 95%; text-align: center; }
     .chat-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
 
     /* Küldő sáv */
@@ -142,6 +155,15 @@
     <div class="section-label">Kit szeretnél elérni?</div>
     <div id="contacts"></div>
 
+    <!-- Bejövő hívás értesítő -->
+    <div id="incoming-banner">
+      <div id="incoming-text">Bejövő hívás</div>
+      <div class="incoming-actions">
+        <button class="btn-accept" onclick="acceptIncomingCall()">Felvesz</button>
+        <button class="btn-decline" onclick="declineIncomingCall()">Elutasít</button>
+      </div>
+    </div>
+
     <div class="call-controls">
       <button id="audio-btn" class="btn-audio" onclick="startCall(false)" disabled>📞 Hang</button>
       <button id="video-btn" class="btn-video" onclick="startCall(true)" disabled>📹 Videó</button>
@@ -186,11 +208,14 @@
 
     let peer = null;
     let currentCall = null;
+    let pendingIncomingCall = null;
+    let callTimeoutTimer = null;
     let localStream = null;
     let wakeLock = null;
     let connections = {};
     let me = localStorage.getItem('family_me');
     let selectedTarget = null;
+    let msgCounter = 0;
 
     const statusEl = document.getElementById('status');
     const messagesEl = document.getElementById('messages');
@@ -198,6 +223,7 @@
     const videoBtn = document.getElementById('video-btn');
     const hangupBtn = document.getElementById('hangup-btn');
     const videoContainer = document.getElementById('video-container');
+    const incomingBanner = document.getElementById('incoming-banner');
 
     // Választógombok kirajzolása
     const roleButtonsEl = document.getElementById('role-buttons');
@@ -230,6 +256,22 @@
       return `${CSALAD_KULCS}-${memberId}`;
     }
 
+    async function probeMediaPermissionOnStart() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        addSystemMessage('A böngésző/WebView nem támogatja a médiaelérést.');
+        return;
+      }
+      try {
+        // Rövid tesztfolyam a mikrofonhoz (nem blokkolja az indítást, ha már engedélyezve van)
+        const testStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        testStream.getTracks().forEach(t => t.stop());
+      } catch (err) {
+        if (err && err.name === 'NotAllowedError') {
+          addSystemMessage('Figyelem: A mikrofon/kamera engedély jelenleg nincs megadva (Permission denied). Engedélyezd az app beállításaiban vagy az APK-készítőben.');
+        }
+      }
+    }
+
     function startApp(myMemberId) {
       me = myMemberId;
       document.getElementById('who-am-i').style.display = 'none';
@@ -237,6 +279,7 @@
       document.getElementById('header-title').textContent = `Családi Vonal (${getLabel(me)})`;
 
       renderContacts();
+      probeMediaPermissionOnStart();
 
       peer = new Peer(toPeerId(me));
 
@@ -255,31 +298,59 @@
         }
       });
 
-      // Bejövő hívás (hang vagy videó)
-      peer.on('call', async (call) => {
+      // Bejövő hívás fogadása (előbb értesítjük a hívót, hogy láttuk a hívást)
+      peer.on('call', (call) => {
         const callerId = call.peer.replace(`${CSALAD_KULCS}-`, '');
-        const isVideo = call.metadata && call.metadata.video === true;
+        const isVideo = !!(call.metadata && call.metadata.video === true);
         selectTarget(callerId);
-        statusEl.textContent = `📲 Bejövő ${isVideo ? 'videóhívás' : 'hanghívás'}: ${getLabel(callerId)}...`;
 
-        try {
-          localStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: isVideo ? { facingMode: 'user' } : false
-          });
-          call.answer(localStream);
-          setupCall(call, callerId, isVideo);
-          requestWakeLock();
-        } catch (e) {
-          alert('Nem sikerült elérni a kamerát vagy a mikrofont! Ellenőrizd az app jogosultságait.');
-        }
+        // Visszajelzés a hívónak, hogy megérkezett/láttuk a hívást
+        sendToMember(callerId, { type: 'call-seen', from: me, video: isVideo });
+
+        pendingIncomingCall = { call, callerId, isVideo };
+        document.getElementById('incoming-text').textContent =
+          `📲 Bejövő ${isVideo ? 'videóhívás' : 'hanghívás'}: ${getLabel(callerId)}`;
+        incomingBanner.style.display = 'flex';
+        statusEl.textContent = `📲 Bejövő hívás innen: ${getLabel(callerId)}`;
       });
 
-      // Bejövő adatkapcsolat (szöveg + kép)
+      // Bejövő adatkapcsolat (szöveg, kép, látta-visszajelzés, hívás-visszajelzés)
       peer.on('connection', (conn) => {
         const senderId = conn.peer.replace(`${CSALAD_KULCS}-`, '');
         registerConnection(senderId, conn);
       });
+    }
+
+    async function acceptIncomingCall() {
+      if (!pendingIncomingCall) return;
+      const { call, callerId, isVideo } = pendingIncomingCall;
+      incomingBanner.style.display = 'none';
+      pendingIncomingCall = null;
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: isVideo ? { facingMode: 'user' } : false
+        });
+        sendToMember(callerId, { type: 'call-answered', from: me });
+        call.answer(localStream);
+        setupCall(call, callerId, isVideo);
+        requestWakeLock();
+      } catch (e) {
+        sendToMember(callerId, { type: 'call-declined', from: me, reason: 'media-error' });
+        alert('Nem sikerült elérni a kamerát vagy a mikrofont! Ellenőrizd az app jogosultságait.');
+      }
+    }
+
+    function declineIncomingCall() {
+      if (!pendingIncomingCall) return;
+      const { call, callerId } = pendingIncomingCall;
+      incomingBanner.style.display = 'none';
+      pendingIncomingCall = null;
+      sendToMember(callerId, { type: 'call-declined', from: me, reason: 'declined' });
+      try { call.close(); } catch (e) {}
+      addSystemMessage(`Elutasítottad ${getLabel(callerId)} hívását.`);
+      statusEl.textContent = '🟢 Online';
     }
 
     function renderContacts() {
@@ -316,15 +387,40 @@
       connections[memberId] = conn;
       updateOnlineDot(memberId, conn.open);
 
-      conn.on('open', () => updateOnlineDot(memberId, true));
+      conn.on('open', () => {
+        updateOnlineDot(memberId, true);
+        // Ha a fül látható és nem minimalizált, jelezzük, hogy látjuk a bejövőket
+        if (!document.hidden) {
+          conn.send({ type: 'seen-all', from: me });
+        }
+      });
 
       conn.on('data', (payload) => {
         updateOnlineDot(memberId, true);
-        if (typeof payload === 'object' && payload.type === 'image') {
+        if (!payload || typeof payload !== 'object') {
+          addMessage(getLabel(memberId), String(payload), 'partner');
+          return;
+        }
+
+        if (payload.type === 'text') {
+          addMessage(getLabel(memberId), payload.text, 'partner');
+          conn.send({ type: 'seen', msgId: payload.msgId, from: me });
+        } else if (payload.type === 'image') {
           addImageMessage(getLabel(memberId), payload.data, 'partner');
-        } else {
-          const text = typeof payload === 'object' ? payload.text : payload;
-          addMessage(getLabel(memberId), text, 'partner');
+          conn.send({ type: 'seen', msgId: payload.msgId, from: me });
+        } else if (payload.type === 'seen') {
+          markMessageSeen(payload.msgId, getLabel(memberId));
+        } else if (payload.type === 'seen-all') {
+          markAllSentSeen(getLabel(memberId));
+        } else if (payload.type === 'call-seen') {
+          addSystemMessage(`${getLabel(memberId)} látta a hívást...`);
+        } else if (payload.type === 'call-answered') {
+          clearCallTimer();
+          addSystemMessage(`${getLabel(memberId)} felvette a hívást.`);
+        } else if (payload.type === 'call-declined') {
+          clearCallTimer();
+          cleanupCall();
+          addSystemMessage(`${getLabel(memberId)} nem vette fel / elutasította a hívást.`);
         }
       });
 
@@ -350,20 +446,52 @@
       return conn;
     }
 
+    function sendToMember(memberId, payload) {
+      const conn = ensureDataConnection(memberId, false);
+      if (conn && conn.open) {
+        conn.send(payload);
+        return true;
+      }
+      setTimeout(() => {
+        if (connections[memberId] && connections[memberId].open) {
+          connections[memberId].send(payload);
+        }
+      }, 600);
+      return false;
+    }
+
+    function clearCallTimer() {
+      if (callTimeoutTimer) {
+        clearTimeout(callTimeoutTimer);
+        callTimeoutTimer = null;
+      }
+    }
+
     async function startCall(withVideo) {
       if (!selectedTarget) return;
-      statusEl.textContent = `📞 ${withVideo ? 'Videóhívás' : 'Hanghívás'}: ${getLabel(selectedTarget)}...`;
+      const targetId = selectedTarget;
+      statusEl.textContent = `📞 ${withVideo ? 'Videóhívás' : 'Hanghívás'}: ${getLabel(targetId)}...`;
+
       try {
         localStream = await navigator.mediaDevices.getUserMedia({
           audio: true,
           video: withVideo ? { facingMode: 'user' } : false
         });
-        const call = peer.call(toPeerId(selectedTarget), localStream, { metadata: { video: withVideo } });
-        setupCall(call, selectedTarget, withVideo);
-        ensureDataConnection(selectedTarget, false);
+        const call = peer.call(toPeerId(targetId), localStream, { metadata: { video: withVideo } });
+        setupCall(call, targetId, withVideo);
+        sendToMember(targetId, { type: 'call-ping', video: withVideo, from: me });
         requestWakeLock();
+
+        // Ha 25 másodperc alatt nem veszi fel vagy nem épül fel a hívás, visszajelzést adunk
+        clearCallTimer();
+        callTimeoutTimer = setTimeout(() => {
+          if (currentCall && !currentCall.open) {
+            addSystemMessage(`${getLabel(targetId)} valószínűleg nem látta vagy nem tudta felvenni a hívást.`);
+            endCall();
+          }
+        }, 25000);
       } catch (e) {
-        alert('Kamera/Mikrofon hiba: ' + e.message);
+        alert('Kamera/Mikrofon hiba: ' + (e && e.message ? e.message : 'Permission denied'));
         statusEl.textContent = '🟢 Online';
       }
     }
@@ -380,6 +508,7 @@
       }
 
       call.on('stream', (remoteStream) => {
+        clearCallTimer();
         statusEl.textContent = `🗣️ Hívásban: ${getLabel(partnerId)}`;
         if (isVideo) {
           document.getElementById('remote-video').srcObject = remoteStream;
@@ -392,11 +521,15 @@
     }
 
     function endCall() {
-      if (currentCall) currentCall.close();
+      clearCallTimer();
+      if (currentCall) {
+        try { currentCall.close(); } catch (e) {}
+      }
       cleanupCall();
     }
 
     function cleanupCall() {
+      clearCallTimer();
       if (localStream) {
         localStream.getTracks().forEach(track => track.stop());
         localStream = null;
@@ -414,19 +547,6 @@
       if (wakeLock) { wakeLock.release(); wakeLock = null; }
     }
 
-    function sendPayload(payload) {
-      const conn = ensureDataConnection(selectedTarget, true);
-      if (conn && conn.open) {
-        conn.send(payload);
-      } else {
-        setTimeout(() => {
-          if (connections[selectedTarget] && connections[selectedTarget].open) {
-            connections[selectedTarget].send(payload);
-          }
-        }, 700);
-      }
-    }
-
     function sendMsg() {
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
@@ -437,12 +557,16 @@
         return;
       }
 
-      sendPayload({ type: 'text', text: text });
-      addMessage(`Én → ${getLabel(selectedTarget)}`, text, 'me');
+      const msgId = `m_${Date.now()}_${++msgCounter}`;
+      const isConnectedNow = !!(connections[selectedTarget] && connections[selectedTarget].open);
+      addMessage(`Én → ${getLabel(selectedTarget)}`, text, 'me', msgId,
+        isConnectedNow ? '✓ Továbbítva (nem biztos még, hogy megnyitotta)' : '⏳ Várakozás (ha nincs online, később nem kézbesíti a rendszer)'
+      );
+
+      sendToMember(selectedTarget, { type: 'text', text: text, msgId: msgId });
       input.value = '';
     }
 
-    // Kép kiválasztása és automatikus tömörítése küldés előtt
     function handleImageSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -452,12 +576,13 @@
         return;
       }
 
+      const msgId = `img_${Date.now()}_${++msgCounter}`;
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 800; // Mobilnet-barát méret
+          const MAX_WIDTH = 800;
           let width = img.width;
           let height = img.height;
 
@@ -472,8 +597,11 @@
           ctx.drawImage(img, 0, 0, width, height);
 
           const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          sendPayload({ type: 'image', data: compressedDataUrl });
-          addImageMessage(`Én → ${getLabel(selectedTarget)}`, compressedDataUrl, 'me');
+          const isConnectedNow = !!(connections[selectedTarget] && connections[selectedTarget].open);
+          addImageMessage(`Én → ${getLabel(selectedTarget)}`, compressedDataUrl, 'me', msgId,
+            isConnectedNow ? '✓ Továbbítva' : '⏳ Várakozás'
+          );
+          sendToMember(selectedTarget, { type: 'image', data: compressedDataUrl, msgId: msgId });
         };
         img.src = e.target.result;
       };
@@ -481,18 +609,48 @@
       event.target.value = '';
     }
 
-    function addMessage(senderLabel, text, type) {
+    function markMessageSeen(msgId, partnerLabel) {
+      if (!msgId) return;
+      const el = document.getElementById(`receipt-${msgId}`);
+      if (el) {
+        el.textContent = `✓✓ Látta (${partnerLabel})`;
+      }
+    }
+
+    function markAllSentSeen(partnerLabel) {
+      document.querySelectorAll('.msg-receipt').forEach(el => {
+        if (el.textContent.startsWith('✓') && !el.textContent.startsWith('✓✓')) {
+          el.textContent = `✓✓ Látta (${partnerLabel})`;
+        }
+      });
+    }
+
+    function addMessage(senderLabel, text, type, msgId = null, initialReceipt = '') {
       const div = document.createElement('div');
       div.className = 'msg ' + type;
-      div.innerHTML = `<div class="msg-meta">${senderLabel}</div>${escapeHtml(text)}`;
+      const receiptHtml = initialReceipt
+        ? `<div class="msg-receipt" id="${msgId ? 'receipt-' + msgId : ''}">${escapeHtml(initialReceipt)}</div>`
+        : '';
+      div.innerHTML = `<div class="msg-meta">${senderLabel}</div>${escapeHtml(text)}${receiptHtml}`;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function addImageMessage(senderLabel, imgDataUrl, type) {
+    function addImageMessage(senderLabel, imgDataUrl, type, msgId = null, initialReceipt = '') {
       const div = document.createElement('div');
       div.className = 'msg ' + type;
-      div.innerHTML = `<div class="msg-meta">${senderLabel}</div><img src="${imgDataUrl}" class="chat-img">`;
+      const receiptHtml = initialReceipt
+        ? `<div class="msg-receipt" id="${msgId ? 'receipt-' + msgId : ''}">${escapeHtml(initialReceipt)}</div>`
+        : '';
+      div.innerHTML = `<div class="msg-meta">${senderLabel}</div><img src="${imgDataUrl}" class="chat-img">${receiptHtml}`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+      const div = document.createElement('div');
+      div.className = 'msg system';
+      div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
